@@ -49,17 +49,17 @@ publishMods {
     curseforge {
         projectId = "449974"
         minecraftVersions.add("1.21.1")
-        accessToken = providers.environmentVariable("CF_API_KEY")
+        accessToken = providers.gradleProperty("CF_API_KEY")
     }
     modrinth {
         projectId = "SXwBmSQG"
         minecraftVersions.add("1.21.1")
-        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        accessToken = providers.gradleProperty("MODRINTH_TOKEN")
     }
     github {
         repository = "UltrusBot/MobOrigins"
         commitish = "1.21"
-        accessToken = providers.environmentVariable("GH_TOKEN")
+        accessToken = providers.gradleProperty("GH_TOKEN")
         tagName = "v$project.version"
     }
 
