@@ -7,7 +7,7 @@ modmenu = "11.0.3"
 origins = "1.13.0-pre.4+mc.1.21.1"
 
 fabric_loom = "1.7-SNAPSHOT"
-publishing = "0.3.5"
+publishing = "2.2.1"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
