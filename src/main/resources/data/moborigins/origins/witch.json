@@ -6,7 +6,9 @@
     "moborigins:pillager_aligned",
     "moborigins:illager"
   ],
-  "icon": "minecraft:brewing_stand",
+  "icon": {
+    "id": "minecraft:brewing_stand"
+  },
   "order": 4,
   "impact": 2
 }

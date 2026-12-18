@@ -1,17 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.action.BiEntityAction;
+import io.github.apace100.apoli.condition.BiEntityCondition;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Pair;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
-import java.util.function.Predicate;
+import java.util.Optional;
 
 /** {DOCS}
   NAME: Action On Breed Animal
@@ -44,33 +44,40 @@ import java.util.function.Predicate;
 POWER_DESC:  This power will make it so when you breed two pigs, another baby pig spawns.
  */
 
-public class ActionOnBreedAnimalPower extends Power {
-    private final Consumer<Pair<Entity, Entity>> biEntityAction;
-    private final Predicate<Pair<Entity, Entity>> bientityCondition;
+public class ActionOnBreedAnimalPower extends PowerType {
 
-    public ActionOnBreedAnimalPower(PowerType<?> type, LivingEntity entity, Consumer<Pair<Entity, Entity>> biEntityAction, Predicate<Pair<Entity, Entity>> bientityCondition) {
-        super(type, entity);
-        this.biEntityAction = biEntityAction;
-        this.bientityCondition = bientityCondition;
+    public static final TypedDataObjectFactory<ActionOnBreedAnimalPower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("bientity_action", BiEntityAction.DATA_TYPE.optional(), Optional.empty())
+                    .add("bientity_condition", BiEntityCondition.DATA_TYPE.optional(), Optional.empty()),
+            (data, condition) -> new ActionOnBreedAnimalPower(
+                    data.get("bientity_action"),
+                    data.get("bientity_condition"),
+                    condition
+                    ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("bientity_action", powerType.biEntityAction)
+                    .set("bientity_condition", powerType.biEntityCondition)
+    );
+    private final Optional<BiEntityAction> biEntityAction;
+    private final Optional<BiEntityCondition> biEntityCondition;
+
+    public ActionOnBreedAnimalPower(Optional<BiEntityAction> bientityAction, Optional<BiEntityCondition> bientityCondition, Optional<EntityCondition> condition) {
+        super(condition);
+        this.biEntityAction = bientityAction;
+        this.biEntityCondition = bientityCondition;
     }
 
-    public boolean shouldExecute(Entity tamed) {
-        return bientityCondition == null || bientityCondition.test(new Pair<>(entity, tamed));
+    public boolean doesApply(Entity bredEntity) {
+        return bredEntity != null
+                && biEntityCondition.map(condition -> condition.test(bredEntity, getHolder())).orElse(true);
     }
 
-    public void executeAction(Entity tamed) {
-        if (biEntityAction != null) {
-            biEntityAction.accept(new Pair<>(entity, tamed));
-        }
+    public void whenBred(Entity bredEntity) {
+        biEntityAction.ifPresent(action -> action.execute(bredEntity, getHolder()));
     }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("action_on_breed_animal"),
-                new SerializableData()
-                        .add("bientity_action", ApoliDataTypes.BIENTITY_ACTION, null)
-                        .add("bientity_condition", ApoliDataTypes.BIENTITY_CONDITION, null),
-                data ->
-                        (type, player) -> new ActionOnBreedAnimalPower(type, player, data.get("bientity_action"), data.get("bientity_condition")))
-                .allowCondition();
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.ACTION_ON_BREED_ANIMAL;
     }
 }

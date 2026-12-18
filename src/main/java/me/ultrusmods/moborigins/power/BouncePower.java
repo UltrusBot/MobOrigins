@@ -1,12 +1,15 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Bouncy
@@ -21,24 +24,32 @@ import net.minecraft.entity.LivingEntity;
 }
  POWER_DESC: This makes the entity bounce off the ground when it lands, without losing any velocity.
  */
-public class BouncePower extends Power {
+public class BouncePower extends PowerType {
+
+    public static final TypedDataObjectFactory<BouncePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("multiplier", SerializableDataTypes.DOUBLE, -0.85),
+            (data, condition) -> new BouncePower(
+                    data.get("multiplier"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("multiplier", powerType.velocity)
+    );
+
     private final double velocity;
 
-    public BouncePower(PowerType<?> type, LivingEntity entity, double velocity) {
-        super(type, entity);
+    public BouncePower(double velocity, Optional<EntityCondition> condition) {
+        super(condition);
         this.velocity = velocity;
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.BOUNCY;
     }
 
     public double getVelocity() {
         return velocity;
-    }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("bouncy"),
-                new SerializableData()
-                        .add("multiplier", SerializableDataTypes.DOUBLE, -0.85),
-                data ->
-                        (type, livingEntity) -> new BouncePower(type, livingEntity, data.getDouble("multiplier")))
-                .allowCondition();
     }
 }

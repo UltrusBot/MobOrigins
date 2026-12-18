@@ -1,7 +1,7 @@
 {
   "type": "origins:multiple",
   "riding": {
-    "type": "origins:simple"
+    "type": "moborigins:rideable_creature_riding"
   },
   "render": {
     "type": "origins:prevent_entity_render",

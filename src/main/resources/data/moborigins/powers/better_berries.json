@@ -7,11 +7,11 @@
     }
   },
   "food_modifier": {
-    "operation": "addition",
-    "value": 2.0
+    "operation": "add_base_early",
+    "amount": 2.0
   },
   "saturation_modifier": {
-    "operation": "addition",
-    "value": 1.0
+    "operation": "add_base_early",
+    "amount": 1.0
   }
 }

@@ -21,9 +21,6 @@
     ],
     "main": [
       "me.ultrusmods.moborigins.MobOriginsMod"
-    ],
-    "preLaunch": [
-      "me.ultrusmods.moborigins.MobOriginsPreLaunch"
     ]
   },
   "mixins": [

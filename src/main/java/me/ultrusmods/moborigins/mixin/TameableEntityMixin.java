@@ -13,8 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
-
 @Mixin(TameableEntity.class)
 public abstract class TameableEntityMixin extends AnimalEntity implements Tameable {
     protected TameableEntityMixin(EntityType<? extends AnimalEntity> entityType, World world) {
@@ -23,9 +21,6 @@ public abstract class TameableEntityMixin extends AnimalEntity implements Tameab
 
     @Inject(method = "setOwner", at = @At("TAIL"))
     public void setOwner$MobOrigins(PlayerEntity player, CallbackInfo ci) {
-        List<ActionOnEntityTamePower> powers = PowerHolderComponent.getPowers(player, ActionOnEntityTamePower.class).stream().filter(p -> p.shouldExecute(this)).toList();
-        powers.forEach((actionOnEntityTamePower -> {
-            actionOnEntityTamePower.executeAction(this);
-        }));
+        PowerHolderComponent.withPowerTypes(player, ActionOnEntityTamePower.class, p -> p.doesApply(this), p -> p.whenBred(this));
     }
 }

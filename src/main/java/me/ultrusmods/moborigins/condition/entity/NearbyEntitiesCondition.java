@@ -1,15 +1,19 @@
 package me.ultrusmods.moborigins.condition.entity;
 
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.condition.BiEntityCondition;
+import io.github.apace100.apoli.condition.ConditionConfiguration;
+import io.github.apace100.apoli.condition.context.EntityConditionContext;
+import io.github.apace100.apoli.condition.type.EntityConditionType;
 import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.factory.condition.ConditionFactory;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
 import io.github.apace100.apoli.util.Comparison;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.Pair;
+import me.ultrusmods.moborigins.register.MobOriginsEntityConditionFactories;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Predicate;
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Nearby Entities
@@ -43,19 +47,49 @@ import java.util.function.Predicate;
 }
     POWER_DESC: Makes the entity glow red if there are 3 or more undead entities within 3 blocks of it.
  */
-public class NearbyEntitiesCondition {
-    public static ConditionFactory<Entity> createFactory() {
-        return new ConditionFactory<>(MobOriginsMod.id("nearby_entities"), new SerializableData()
-                .add("multiplier", SerializableDataTypes.DOUBLE)
-                .add("comparison", ApoliDataTypes.COMPARISON)
-                .add("compare_to", SerializableDataTypes.INT)
-                .add("bientity_condition", ApoliDataTypes.BIENTITY_CONDITION, null),
-                (data, entity) -> {
-                    Predicate<Pair<Entity, Entity>> bientityCondition = data.get("bientity_condition");
-                    int amount = entity.getWorld().getOtherEntities(entity, entity.getBoundingBox().expand(data.getDouble("multiplier")), otherEntity -> bientityCondition.test(new Pair<>(entity, otherEntity))).size();
-                    Comparison comparison = data.get("comparison");
-                    int compareTo = data.getInt("compare_to");
-                    return comparison.compare(amount, compareTo);
-                });
+public class NearbyEntitiesCondition extends EntityConditionType {
+    public static TypedDataObjectFactory<NearbyEntitiesCondition> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("multiplier", SerializableDataTypes.DOUBLE)
+                    .add("comparison", ApoliDataTypes.COMPARISON)
+                    .add("compare_to", SerializableDataTypes.INT)
+                    .add("bientity_condition", BiEntityCondition.DATA_TYPE.optional(), Optional.empty()),
+            data -> new NearbyEntitiesCondition(
+                        data.getDouble("multiplier"),
+                        data.get("comparison"),
+                        data.getInt("compare_to"),
+                        data.get("bientity_condition")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("multiplier", actionType.multiplier)
+                    .set("comparison", actionType.comparison)
+                    .set("compare_to", actionType.compareTo)
+                    .set("bientity_condition", actionType.bientityCondition)
+    );
+
+    private final double multiplier;
+    private final Comparison comparison;
+    private final int compareTo;
+    private final Optional<BiEntityCondition> bientityCondition;
+
+    public NearbyEntitiesCondition(double multiplier, Comparison comparison, int compareTo, Optional<BiEntityCondition> bientityCondition) {
+        this.multiplier = multiplier;
+        this.comparison = comparison;
+        this.compareTo = compareTo;
+        this.bientityCondition = bientityCondition;
     }
+
+
+
+    @Override
+    public boolean test(EntityConditionContext context) {
+        int amount = context.world().getOtherEntities(context.entity(), context.entity().getBoundingBox().expand(multiplier), otherEntity -> bientityCondition.map(condition -> condition.test(context.entity(), otherEntity)).orElse(true)).size();
+        return comparison.compare(amount, compareTo);
+    }
+
+    @Override
+    public @NotNull ConditionConfiguration<?> getConfig() {
+        return MobOriginsEntityConditionFactories.NEARBY_ENTITIES;
+    }
+
+
 }

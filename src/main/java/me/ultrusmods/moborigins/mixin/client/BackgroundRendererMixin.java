@@ -50,7 +50,7 @@ public class BackgroundRendererMixin {
     @Inject(method = "applyFog", at = @At("TAIL"))
     private static void changeFogDistance$UPL(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance, boolean thickFog, float tickDelta, CallbackInfo ci) {
         if (camera.getFocusedEntity() instanceof LivingEntity livingEntity) {
-            List<FogPower> fogPowers = PowerHolderComponent.getPowers(livingEntity, FogPower.class);
+            List<FogPower> fogPowers = PowerHolderComponent.getPowerTypes(livingEntity, FogPower.class);
             if (!fogPowers.isEmpty()) {
                 int start = fogPowers.stream().map(FogPower::getStart).reduce(Integer::sum).get();
                 int end = fogPowers.stream().map(FogPower::getEnd).reduce(Integer::sum).get();
@@ -63,7 +63,7 @@ public class BackgroundRendererMixin {
     @ModifyVariable(method = "render", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/client/world/ClientWorld;getSkyColor(Lnet/minecraft/util/math/Vec3d;F)Lnet/minecraft/util/math/Vec3d;"))
     private static Vec3d changeSkyColor$UPL(Vec3d vec3d) {
         if (MinecraftClient.getInstance().getCameraEntity() instanceof LivingEntity livingEntity) {
-            List<FogPower> fogPowers = PowerHolderComponent.getPowers(livingEntity, FogPower.class);
+            List<FogPower> fogPowers = PowerHolderComponent.getPowerTypes(livingEntity, FogPower.class);
             if (!fogPowers.isEmpty()) {
                 float red = fogPowers.stream().map(FogPower::getRed).reduce((a, b) -> a * b).get();
                 float green = fogPowers.stream().map(FogPower::getGreen).reduce((a, b) -> a * b).get();

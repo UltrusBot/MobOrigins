@@ -1,5 +1,8 @@
 {
   "type": "apoli:multiple",
+  "alignment": {
+    "type": "moborigins:pillager_aligned"
+  },
   "enemy_of_villagers": {
     "type": "apoli:prevent_entity_use",
     "bientity_condition": {

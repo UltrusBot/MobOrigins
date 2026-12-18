@@ -1,9 +1,9 @@
 package me.ultrusmods.moborigins.mixin;
 
-import me.ultrusmods.moborigins.power.MobOriginsPowers;
+import io.github.apace100.apoli.component.PowerHolderComponent;
+import me.ultrusmods.moborigins.power.StrongerSnowballsPower;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.util.hit.EntityHitResult;
@@ -21,9 +21,10 @@ public abstract class SnowballEntityMixin extends ThrownItemEntity {
 
     @Inject(method = "onEntityHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"))
     public void onEntityHit$MobOrigins(EntityHitResult entityHitResult, CallbackInfo ci) {
-        if (MobOriginsPowers.STRONGER_SNOWBALLS.isActive(((SnowballEntity)(Object)this).getOwner())) {
+        Entity owner = getOwner();
+        if (owner != null && PowerHolderComponent.hasPowerType(owner, StrongerSnowballsPower.class)) {
             Entity entity = entityHitResult.getEntity();
-            entity.damage(this.getDamageSources().thrown(((SnowballEntity) (Object) this), this.getOwner()), 3);
+            entity.damage(this.getDamageSources().thrown(this, owner), 3);
         }
     }
 }

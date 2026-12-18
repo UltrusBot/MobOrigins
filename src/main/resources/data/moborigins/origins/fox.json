@@ -7,7 +7,9 @@
     "moborigins:sly",
     "moborigins:small_fox"
   ],
-  "icon": "minecraft:sweet_berries",
+  "icon": {
+    "id": "minecraft:sweet_berries"
+  },
   "order": 2,
   "impact": 1
 }

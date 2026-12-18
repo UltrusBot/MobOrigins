@@ -1,17 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Predicate;
-
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Remove Mob Hostility
@@ -28,26 +28,32 @@ import java.util.function.Predicate;
 }
     POWER_DESC: Removes the hostility of undead mobs towards the player.
  */
-public class RemoveMobHostilityPower extends Power {
+public class RemoveMobHostilityPower extends PowerType {
 
-    private final Predicate<LivingEntity> entityCondition;
+    public static final TypedDataObjectFactory<RemoveMobHostilityPower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("entity_condition", EntityCondition.DATA_TYPE.optional(), Optional.empty()),
+            (data, condition) -> new RemoveMobHostilityPower(
+                    data.get("entity_condition"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("entity_condition", powerType.entityCondition)
+    );
 
-    public RemoveMobHostilityPower(PowerType<?> type, LivingEntity entity, Predicate<LivingEntity> entityCondition) {
-        super(type, entity);
+    private final Optional<EntityCondition> entityCondition;
+
+    public RemoveMobHostilityPower(Optional<EntityCondition> entityCondition, Optional<EntityCondition> condition) {
+        super(condition);
         this.entityCondition = entityCondition;
     }
 
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.REMOVE_MOB_HOSTILITY;
+    }
+
     public boolean apply(Entity entity) {
-        return entity instanceof LivingEntity && (entityCondition == null || entityCondition.test((LivingEntity) entity));
+        return entity instanceof LivingEntity && entityCondition.map(condition -> condition.test(entity)).orElse(true);
     }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("remove_mob_hostility"),
-                new SerializableData()
-                        .add("entity_condition", ApoliDataTypes.ENTITY_CONDITION, null),
-                data ->
-                        (type, player) -> new RemoveMobHostilityPower(type, player, data.get("entity_condition")))
-                .allowCondition();
-    }
-
 }

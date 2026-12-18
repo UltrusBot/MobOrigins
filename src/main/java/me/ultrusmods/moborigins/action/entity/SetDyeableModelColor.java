@@ -1,13 +1,16 @@
 package me.ultrusmods.moborigins.action.entity;
 
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
 import io.github.apace100.apoli.component.PowerHolderComponent;
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
 import me.ultrusmods.moborigins.power.DyeableModelColorPower;
-import net.minecraft.entity.Entity;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
 import net.minecraft.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Set Dyeable Model Color
@@ -41,21 +44,38 @@ import net.minecraft.entity.LivingEntity;
  }
     POWER_DESC: At night, the entity will be red. During the day, the entity will be white.
  */
-public class SetDyeableModelColor {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("set_dyeable_model_color"), new SerializableData()
-                .add("red", SerializableDataTypes.FLOAT, 1.0F)
-                .add("green", SerializableDataTypes.FLOAT, 1.0F)
-                .add("blue", SerializableDataTypes.FLOAT, 1.0F),
-                SetDyeableModelColor::setColor);
+public class SetDyeableModelColor extends EntityActionType {
+    public static TypedDataObjectFactory<SetDyeableModelColor> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("red", SerializableDataTypes.FLOAT, 1.0F)
+                    .add("green", SerializableDataTypes.FLOAT, 1.0F)
+                    .add("blue", SerializableDataTypes.FLOAT, 1.0F),
+            data -> new SetDyeableModelColor(data.getFloat("red"), data.getFloat("green"), data.getFloat("blue")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("red", actionType.red)
+                    .set("green", actionType.green)
+                    .set("blue", actionType.blue));
 
-
+    private final float red;
+    private final float green;
+    private final float blue;
+    public SetDyeableModelColor(float red, float green, float blue) {
+        this.red = red;
+        this.green = green;
+        this.blue = blue;
     }
 
-    public static void setColor(SerializableData.Instance data, Entity entity) {
-        if (entity instanceof LivingEntity) {
-            PowerHolderComponent.getPowers(entity, DyeableModelColorPower.class).forEach(dyeableModelColorPower
-                    -> dyeableModelColorPower.setColor(data.getFloat("red"), data.getFloat("green"), data.getFloat("blue")));
+
+    @Override
+    public void accept(EntityActionContext context) {
+        if (context.entity() instanceof LivingEntity livingEntity) {
+            PowerHolderComponent.getPowerTypes(livingEntity, DyeableModelColorPower.class).forEach(dyeableModelColorPower
+                    -> dyeableModelColorPower.setColor(this.red, this.green, this.blue));
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.SET_DYEABLE_MODEL_COLOR;
     }
 }

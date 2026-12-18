@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.moborigins.heat_protection"
+  },
+  "supported_items": "#minecraft:enchantable/armor",
+  "weight": 2,
+  "max_level": 4,
+  "min_cost": {
+    "base": 14,
+    "per_level_above_first": 7
+  },
+  "max_cost": {
+    "base": 21,
+    "per_level_above_first": 7
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "armor"
+  ],
+  "effects": {}
+}

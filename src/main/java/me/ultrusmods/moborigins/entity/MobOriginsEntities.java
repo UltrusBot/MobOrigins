@@ -15,13 +15,13 @@ import net.minecraft.registry.Registry;
 public class MobOriginsEntities {
     public static EntityType<OriginSlimeEntity> ORIGIN_SLIME = Registry.register(
             Registries.ENTITY_TYPE,
-            new Identifier(MobOriginsMod.MOD_ID, "origin_slime"),
+            MobOriginsMod.id("origin_slime"),
             FabricEntityTypeBuilder.<OriginSlimeEntity>create(SpawnGroup.CREATURE, OriginSlimeEntity::new)
                     .dimensions(EntityDimensions.fixed(1F, 1F))
                     .trackRangeBlocks(10)
                     .build()
     );
     public static void init() {
-        FabricDefaultAttributeRegistry.register(MobOriginsEntities.ORIGIN_SLIME, HostileEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MobOriginsEntities.ORIGIN_SLIME, HostileEntity.createHostileAttributes());
     }
 }

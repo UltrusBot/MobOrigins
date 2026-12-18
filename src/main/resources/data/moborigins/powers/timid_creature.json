@@ -2,9 +2,9 @@
   "type": "apoli:conditioned_attribute",
   "modifier": {
     "attribute": "generic.movement_speed",
-    "operation": "addition",
-    "value": 0.1,
-    "name": "fox timid creature"
+    "operation": "add_value",
+    "amount": 0.1,
+    "id": "moborigins:timid_creature/movement_speed"
   },
   "condition": {
     "type": "moborigins:nearby_entities",

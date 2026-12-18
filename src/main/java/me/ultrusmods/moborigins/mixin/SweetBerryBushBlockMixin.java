@@ -1,6 +1,7 @@
 package me.ultrusmods.moborigins.mixin;
 
-import me.ultrusmods.moborigins.power.MobOriginsPowers;
+import io.github.apace100.apoli.component.PowerHolderComponent;
+import me.ultrusmods.moborigins.power.CarefulGathererPower;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.entity.Entity;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SweetBerryBushBlockMixin {
     @Inject(method = "onEntityCollision", at = @At("HEAD"), cancellable = true)
     public void onEntityCollision$MobOrigins(BlockState state, World world, BlockPos pos, Entity entity, CallbackInfo ci) {
-        if (MobOriginsPowers.CAREFUL_GATHERER.isActive(entity)) {
+        if (PowerHolderComponent.hasPowerType(entity, CarefulGathererPower.class)) {
             ci.cancel();
         }
     }

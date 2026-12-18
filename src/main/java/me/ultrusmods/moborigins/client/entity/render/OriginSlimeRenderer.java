@@ -14,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OriginSlimeRenderer extends MobEntityRenderer<OriginSlimeEntity, OriginSlimeModel<OriginSlimeEntity>> {
-    private static final Identifier TEXTURE = new Identifier("moborigins:textures/entity/slime/slime.png");
+    public static final Identifier TEXTURE = Identifier.of("moborigins:textures/entity/slime/slime.png");
 
     public OriginSlimeRenderer(EntityRendererFactory.Context context) {
         super(context, new OriginSlimeModel<>(context.getPart(EntityModelLayers.SLIME)), 0.25F);

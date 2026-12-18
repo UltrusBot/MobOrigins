@@ -1,19 +1,18 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.ValueModifyingPower;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.BiEntityCondition;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.ValueModifyingPowerType;
 import io.github.apace100.apoli.util.modifier.Modifier;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Pair;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Modify Attack Distance Scaling Factor
@@ -39,32 +38,33 @@ import java.util.function.Predicate;
 }
     POWER_DESC: Makes it so raiders are peaceful towards the player, but will attack them if the player attacks them first.
  */
-public class ModifyAttackDistanceScalingFactorPower extends ValueModifyingPower {
-    private final Predicate<Pair<Entity, Entity>> biEntityCondition;
+public class ModifyAttackDistanceScalingFactorPower extends ValueModifyingPowerType {
 
-    public ModifyAttackDistanceScalingFactorPower(PowerType<?> type, LivingEntity entity, Predicate<Pair<Entity, Entity>> biEntityCondition) {
-        super(type, entity);
+    public static final TypedDataObjectFactory<ModifyAttackDistanceScalingFactorPower> DATA_FACTORY = ValueModifyingPowerType.createConditionedModifyingDataFactory(
+            new SerializableData()
+                    .add("bientity_condition", BiEntityCondition.DATA_TYPE.optional(), Optional.empty()),
+            (data, modifiers, condition) -> new ModifyAttackDistanceScalingFactorPower(
+                    data.get("bientity_condition"),
+                    modifiers,
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("bientity_condition", powerType.biEntityCondition)
+    );
+
+    private final Optional<BiEntityCondition> biEntityCondition;
+
+    public ModifyAttackDistanceScalingFactorPower(Optional<BiEntityCondition> biEntityCondition, List<Modifier> modifiers, Optional<EntityCondition> condition) {
+        super(modifiers, condition);
         this.biEntityCondition = biEntityCondition;
     }
 
-    public static PowerFactory<Power> createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("modify_attack_distance_scale"),
-                new SerializableData()
-                        .add("bientity_condition", ApoliDataTypes.BIENTITY_CONDITION, null)
-                        .add("modifier", Modifier.DATA_TYPE, null)
-                        .add("modifiers", Modifier.LIST_TYPE, null),
-                data ->
-                        (type, livingEntity) -> {
-                            ModifyAttackDistanceScalingFactorPower power = new ModifyAttackDistanceScalingFactorPower(type, livingEntity, data.get("bientity_condition"));
-                            data.ifPresent("modifier", power::addModifier);
-                            data.<List<Modifier>>ifPresent("modifiers", mods ->
-                                    mods.forEach(power::addModifier));
-                            return power;
-                        })
-                .allowCondition();
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.MODIFY_ATTACK_DISTANCE_SCALE;
     }
 
     public boolean doesApply(Entity other) {
-        return biEntityCondition == null || biEntityCondition.test(new Pair(other, entity));
+        return biEntityCondition.map(condition -> condition.test(other, getHolder())).orElse(true);
     }
 }

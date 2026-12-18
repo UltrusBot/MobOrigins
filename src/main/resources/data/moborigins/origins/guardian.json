@@ -21,7 +21,9 @@
       "announcement": "text.moborigins.become_elder"
     }
   ],
-  "icon": "minecraft:prismarine_shard",
+  "icon": {
+    "id": "minecraft:prismarine_shard"
+  },
   "order": 6,
   "impact": 3
 }

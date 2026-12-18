@@ -13,13 +13,13 @@
     "actions": [
       {
         "type": "origins:feed",
-        "food": 1.0,
+        "nutrition": 1,
         "saturation": 1.0
       },
       {
         "type": "origins:apply_effect",
         "effect": {
-          "effect": "minecraft:speed",
+          "id": "minecraft:speed",
           "duration": 200,
           "amplifier": 0
         }
@@ -27,7 +27,7 @@
       {
         "type": "origins:equipped_item_action",
         "equipment_slot": "mainhand",
-        "action": {
+        "item_action": {
           "type": "origins:consume",
           "amount": 1
         }

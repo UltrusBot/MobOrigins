@@ -1,12 +1,15 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Totem Chance
@@ -20,24 +23,32 @@ import net.minecraft.entity.LivingEntity;
     }
     POWER_DESC: Gives the entity a 50% chance to not consume a totem of undying when they die.
  */
-public class TotemChancePower extends Power {
+public class TotemChancePower extends PowerType {
+
+    public static final TypedDataObjectFactory<TotemChancePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("chance", SerializableDataTypes.FLOAT, 0.1F),
+            (data, condition) -> new TotemChancePower(
+                    data.get("chance"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("chance", powerType.breakChance)
+    );
+
     private final float breakChance;
 
-    public TotemChancePower(PowerType<?> type, LivingEntity livingEntity, float breakChance) {
-        super(type, livingEntity);
+    public TotemChancePower(float breakChance, Optional<EntityCondition> condition) {
+        super(condition);
         this.breakChance = breakChance;
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.TOTEM_CHANCE;
     }
 
     public float getBreakChance() {
         return breakChance;
-    }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("totem_chance"),
-                new SerializableData()
-                        .add("chance", SerializableDataTypes.FLOAT, 0.1F),
-                data ->
-                        (type, livingEntity) -> new TotemChancePower(type, livingEntity, data.getFloat("chance")))
-                .allowCondition();
     }
 }

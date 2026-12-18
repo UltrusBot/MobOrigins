@@ -16,13 +16,13 @@ public class SleepEvents {
     public static void init() {
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (!world.isClient()) {
-                List<CustomSleepPower> powers = PowerHolderComponent.getPowers(player, CustomSleepPower.class);
-                if (powers.size() > 0) {
+                List<CustomSleepPower> powers = PowerHolderComponent.getPowerTypes(player, CustomSleepPower.class);
+                if (!powers.isEmpty()) {
                     for (CustomSleepPower customSleepPower : powers) {
                         if (customSleepPower.doesApply(world, hitResult.getBlockPos())) {
                             player.trySleep(hitResult.getBlockPos()).ifLeft(reason -> {
-                                if (reason != null && reason.toText() != null) {
-                                    player.sendMessage(reason.toText(), true);
+                                if (reason != null && reason.getMessage() != null) {
+                                    player.sendMessage(reason.getMessage(), true);
                                 }
                             });
                             return ActionResult.SUCCESS;
@@ -34,8 +34,8 @@ public class SleepEvents {
         });
         EntitySleepEvents.MODIFY_SLEEPING_DIRECTION.register(((entity, sleepingPos, sleepingDirection) -> {
             if (entity instanceof PlayerEntity playerEntity) {
-                List<CustomSleepPower> powers = PowerHolderComponent.getPowers(playerEntity, CustomSleepPower.class);
-                if (powers.size() > 0) {
+                List<CustomSleepPower> powers = PowerHolderComponent.getPowerTypes(playerEntity, CustomSleepPower.class);
+                if (!powers.isEmpty()) {
                     for (CustomSleepPower customSleepPower : powers) {
                         if (customSleepPower.doesApply(playerEntity.getWorld(), sleepingPos)) {
                             return Direction.NORTH;
@@ -47,8 +47,8 @@ public class SleepEvents {
         }));
         EntitySleepEvents.ALLOW_BED.register(((entity, sleepingPos, state, vanillaResult) -> {
             if (entity instanceof PlayerEntity playerEntity) {
-                List<CustomSleepPower> powers = PowerHolderComponent.getPowers(playerEntity, CustomSleepPower.class);
-                if (powers.size() > 0) {
+                List<CustomSleepPower> powers = PowerHolderComponent.getPowerTypes(playerEntity, CustomSleepPower.class);
+                if (!powers.isEmpty()) {
                     for (CustomSleepPower customSleepPower : powers) {
                         if (customSleepPower.doesApply(playerEntity.getWorld(), sleepingPos)) {
                             return ActionResult.SUCCESS;
@@ -62,8 +62,8 @@ public class SleepEvents {
         EntitySleepEvents.ALLOW_RESETTING_TIME.register(player -> {
             var sleepPos = player.getSleepingPosition();
             if (sleepPos.isPresent()) {
-                List<CustomSleepPower> powers = PowerHolderComponent.getPowers(player, CustomSleepPower.class);
-                if (powers.size() > 0) {
+                List<CustomSleepPower> powers = PowerHolderComponent.getPowerTypes(player, CustomSleepPower.class);
+                if (!powers.isEmpty()) {
                     if (player.getWorld().isDay()) {
                         return false;
                     }
@@ -91,8 +91,8 @@ public class SleepEvents {
 //        }));
 
         EntitySleepEvents.MODIFY_WAKE_UP_POSITION.register(((entity, sleepingPos, bedState, wakeUpPos) -> {
-            List<CustomSleepPower> powers = PowerHolderComponent.getPowers(entity, CustomSleepPower.class);
-            if (powers.size() > 0) {
+            List<CustomSleepPower> powers = PowerHolderComponent.getPowerTypes(entity, CustomSleepPower.class);
+            if (!powers.isEmpty()) {
                 for (CustomSleepPower customSleepPower : powers) {
                     if (customSleepPower.doesApply(entity.getWorld(), sleepingPos)) {
                         return Dismounting.findRespawnPos(entity.getType(), entity.getWorld(), sleepingPos, true);

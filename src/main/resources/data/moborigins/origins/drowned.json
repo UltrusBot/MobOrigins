@@ -9,7 +9,9 @@
     "moborigins:surface_slowness",
     "origins:carnivore"
   ],
-  "icon": "minecraft:trident",
+  "icon": {
+    "id": "minecraft:trident"
+  },
   "order": 2,
   "impact": 1
 }

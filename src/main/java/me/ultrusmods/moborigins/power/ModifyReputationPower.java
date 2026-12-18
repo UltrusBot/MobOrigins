@@ -1,19 +1,18 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.ValueModifyingPower;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.BiEntityCondition;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.ValueModifyingPowerType;
 import io.github.apace100.apoli.util.modifier.Modifier;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Pair;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Modify Villager Reputation
@@ -38,32 +37,33 @@ You can learn more about reputation [here](https://minecraft.fandom.com/wiki/Vil
     POWER_DESC: This power massively increases your reputation with villagers, allowing you to trade with them for much cheaper.
  */
 
-public class ModifyReputationPower extends ValueModifyingPower {
-    private final Predicate<Pair<Entity, Entity>> biEntityCondition;
+public class ModifyReputationPower extends ValueModifyingPowerType {
 
-    public ModifyReputationPower(PowerType<?> type, LivingEntity entity, Predicate<Pair<Entity, Entity>> biEntityCondition) {
-        super(type, entity);
+    public static final TypedDataObjectFactory<ModifyReputationPower> DATA_FACTORY = ValueModifyingPowerType.createConditionedModifyingDataFactory(
+            new SerializableData()
+                    .add("bientity_condition", BiEntityCondition.DATA_TYPE.optional(), Optional.empty()),
+            (data, modifiers, condition) -> new ModifyReputationPower(
+                    data.get("bientity_condition"),
+                    modifiers,
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("bientity_condition", powerType.biEntityCondition)
+    );
+
+    private final Optional<BiEntityCondition> biEntityCondition;
+
+    public ModifyReputationPower(Optional<BiEntityCondition> biEntityCondition, List<Modifier> modifiers, Optional<EntityCondition> condition) {
+        super(modifiers, condition);
         this.biEntityCondition = biEntityCondition;
     }
 
-    public boolean doesApply(Entity other) {
-        return biEntityCondition == null || biEntityCondition.test(new Pair(other, entity));
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.MODIFY_VILLAGER_REPUTATION;
     }
 
-    public static PowerFactory<Power> createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("modify_villager_reputation"),
-                new SerializableData()
-                        .add("bientity_condition", ApoliDataTypes.BIENTITY_CONDITION, null)
-                        .add("modifier", Modifier.DATA_TYPE, null)
-                        .add("modifiers", Modifier.LIST_TYPE, null),
-                data ->
-                        (type, livingEntity) -> {
-                            ModifyReputationPower power = new ModifyReputationPower(type, livingEntity, data.get("bientity_condition"));
-                            data.ifPresent("modifier", power::addModifier);
-                            data.<List<Modifier>>ifPresent("modifiers", mods ->
-                                    mods.forEach(power::addModifier));
-                            return power;
-                        })
-                .allowCondition();
+    public boolean doesApply(Entity other) {
+        return biEntityCondition.map(condition -> condition.test(other, getHolder())).orElse(true);
     }
 }

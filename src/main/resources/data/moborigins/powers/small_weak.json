@@ -3,15 +3,15 @@
   "modifiers": [
     {
       "attribute": "generic.attack_damage",
-      "operation": "multiply_total",
-      "value": -0.95,
-      "name": "small slime modifier"
+      "operation": "add_multiplied_total",
+      "amount": -0.95,
+      "id": "moborigins:small_weak/attack_damage"
     },
     {
       "attribute": "generic.attack_knockback",
-      "operation": "addition",
-      "value": 2.5,
-      "name": "small slime modifier"
+      "operation": "add_value",
+      "amount": 2.5,
+      "id": "moborigins:small_weak/attack_knockback"
     }
   ],
   "condition": {

@@ -1,8 +1,9 @@
 package me.ultrusmods.moborigins.action.entity;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
-import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -12,6 +13,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
+import org.jetbrains.annotations.NotNull;
 
 
 /** {DOCS}
@@ -26,12 +28,19 @@ import net.minecraft.util.shape.VoxelShape;
 }
     POWER_DESC: Executes the summon fangs action.
  */
-public class SummonFangsAction {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("summon_fangs"), new SerializableData(),
-                SummonFangsAction::summonFangs);
+public class SummonFangsAction extends EntityActionType {
+
+    public static Vec3d fromPolar(float pitch, float yaw) {
+        float f = MathHelper.cos(-yaw * 0.017453292F - 3.1415927F);
+        float g = MathHelper.sin(-yaw * 0.017453292F - 3.1415927F);
+        float h = -MathHelper.cos(-pitch * 0.017453292F);
+        float i = MathHelper.sin(-pitch * 0.017453292F);
+        return new Vec3d(g * h, i, f * h);
     }
-    public static void summonFangs(SerializableData.Instance instance, Entity entity) {
+
+    @Override
+    public void accept(EntityActionContext context) {
+        var entity = context.entity();
         double d = entity.getY();
         double e = entity.getY() + 1;
         float f = entity.getHeadYaw() + 180;
@@ -56,7 +65,7 @@ public class SummonFangsAction {
         }
     }
     private static void conjureFangs(Entity entity, double x, double z, double maxY, double y, float yaw, int warmup) {
-        BlockPos blockPos = BlockPos.create(x, y, z);
+        BlockPos blockPos = new BlockPos((int)x, (int)y, (int)z);
         boolean bl = false;
         double d = 0.0D;
 
@@ -82,13 +91,10 @@ public class SummonFangsAction {
         if (bl) {
             entity.getWorld().spawnEntity(new EvokerFangsEntity(entity.getWorld(), x, (double)blockPos.getY() + d, z, yaw, warmup, (LivingEntity) entity));
         }
-
     }
-    public static Vec3d fromPolar(float pitch, float yaw) {
-        float f = MathHelper.cos(-yaw * 0.017453292F - 3.1415927F);
-        float g = MathHelper.sin(-yaw * 0.017453292F - 3.1415927F);
-        float h = -MathHelper.cos(-pitch * 0.017453292F);
-        float i = MathHelper.sin(-pitch * 0.017453292F);
-        return new Vec3d(g * h, i, f * h);
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.SUMMON_FANGS;
     }
 }

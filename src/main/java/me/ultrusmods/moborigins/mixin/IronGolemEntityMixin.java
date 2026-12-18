@@ -1,9 +1,8 @@
 package me.ultrusmods.moborigins.mixin;
 
-import me.ultrusmods.moborigins.power.MobOriginsPowers;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.TargetGoal;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.passive.GolemEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.world.World;
@@ -22,6 +21,9 @@ public class IronGolemEntityMixin extends GolemEntity {
 
     @Inject(method = "initGoals", at = @At("TAIL"))
     protected void initGoals$MobOrigins(CallbackInfo ci) {
-        this.targetSelector.add(3, new TargetGoal<>(this, LivingEntity.class, 5, true, false, MobOriginsPowers.PILLAGER_ALIGNED::isActive));
+        //TODO: Fix this
+//        this.targetSelector.add(3, new ActiveTargetGoal<>(this, LivingEntity.class, 5, true, false, (entity) -> {
+//            return PowerHolderComponent.hasPowerType(entity, PillagerAlignedPower.class);
+//        }));
     }
 }

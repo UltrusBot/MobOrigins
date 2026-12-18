@@ -8,7 +8,9 @@
     "moborigins:snow_trail",
     "moborigins:frigid_strength"
   ],
-  "icon": "minecraft:snowball",
+  "icon": {
+    "id": "minecraft:snowball"
+  },
   "order": 4,
   "impact": 3
 }

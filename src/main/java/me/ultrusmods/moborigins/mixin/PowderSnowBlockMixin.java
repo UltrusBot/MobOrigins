@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class PowderSnowBlockMixin {
     @Inject(method = "canWalkOnPowderSnow", at = @At("HEAD"), cancellable = true)
     private static void canWalkOnPowderSnow$UPL(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (PowerHolderComponent.hasPower(entity, PowderSnowPower.class)) {
+        if (PowerHolderComponent.hasPowerType(entity, PowderSnowPower.class)) {
             cir.setReturnValue(true);
         }
     }

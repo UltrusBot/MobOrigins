@@ -1,17 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.BlockCondition;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.block.pattern.CachedBlockPosition;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Predicate;
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Custom Sleep Block
@@ -31,29 +31,32 @@ import java.util.function.Predicate;
 
         POWER_DESC: This power will make it so that you can sleep on any log block.
  */
-public class CustomSleepPower extends Power {
-    private final Predicate<CachedBlockPosition> blockCondition;
+public class CustomSleepPower extends PowerType {
 
-    public CustomSleepPower(PowerType<?> type, LivingEntity entity, Predicate<CachedBlockPosition> blockCondition) {
-        super(type, entity);
+    public static final TypedDataObjectFactory<CustomSleepPower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("block_condition", BlockCondition.DATA_TYPE.optional(), Optional.empty()),
+            (data, condition) -> new CustomSleepPower(
+                    data.get("block_condition"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("block_condition", powerType.blockCondition)
+    );
+
+    private final Optional<BlockCondition> blockCondition;
+
+    public CustomSleepPower(Optional<BlockCondition> blockCondition, Optional<EntityCondition> condition) {
+        super(condition);
         this.blockCondition = blockCondition;
     }
 
-    public boolean doesApply(WorldView world, BlockPos pos) {
-        if (blockCondition == null) {
-            return true;
-        }
-        CachedBlockPosition cbp = new CachedBlockPosition(world, pos, true);
-        return blockCondition.test(cbp);
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.CUSTOM_SLEEP_BLOCK;
     }
 
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("custom_sleep_block"),
-                new SerializableData()
-                        .add("block_condition", ApoliDataTypes.BLOCK_CONDITION, null),
-
-                data ->
-                        (type, livingEntity) -> new CustomSleepPower(type, livingEntity, data.get("block_condition")))
-                .allowCondition();
+    public boolean doesApply(World world, BlockPos pos) {
+        return blockCondition.map(condition -> condition.test(world, pos)).orElse(true);
     }
 }

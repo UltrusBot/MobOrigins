@@ -6,7 +6,7 @@
       {
         "type": "apoli:apply_effect",
         "effect": {
-          "effect": "minecraft:slow_falling",
+          "id": "minecraft:slow_falling",
           "duration": 100,
           "amplifier": 0
         }

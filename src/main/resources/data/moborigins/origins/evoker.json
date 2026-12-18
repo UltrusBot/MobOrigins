@@ -5,7 +5,9 @@
     "moborigins:pillager_aligned",
     "moborigins:illager"
   ],
-  "icon": "minecraft:totem_of_undying",
+  "icon": {
+    "id": "minecraft:totem_of_undying"
+  },
   "order": 4,
   "impact": 2
 }

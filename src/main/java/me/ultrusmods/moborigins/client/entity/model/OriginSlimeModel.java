@@ -1,14 +1,18 @@
 package me.ultrusmods.moborigins.client.entity.model;
 
+import me.ultrusmods.moborigins.entity.slime.OriginSlimeEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
-public class OriginSlimeModel<T extends Entity> extends SinglePartEntityModel<T> {
+public class OriginSlimeModel<T extends OriginSlimeEntity> extends SinglePartEntityModel<T> {
     private final ModelPart root;
+    private int tint = 0xFFFFFFFF;
 
     public OriginSlimeModel(ModelPart root) {
         this.root = root;
@@ -31,7 +35,14 @@ public class OriginSlimeModel<T extends Entity> extends SinglePartEntityModel<T>
         return TexturedModelData.of(modelData, 64, 32);
     }
 
+    @Override
     public void setAngles(T entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
+        tint = ColorHelper.Argb.fromFloats(1.0F, entity.getRed(), entity.getGreen(), entity.getBlue());
+    }
+
+    @Override
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        super.render(matrices, vertices, light, overlay, ColorHelper.Argb.mixColor(color, tint));
     }
 
     public ModelPart getPart() {

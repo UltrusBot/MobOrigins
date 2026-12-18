@@ -1,14 +1,14 @@
 package me.ultrusmods.moborigins.action.block;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
-import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.BlockActionContext;
+import io.github.apace100.apoli.action.type.BlockActionType;
+import me.ultrusmods.moborigins.register.MobOriginsBlockActions;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.cauldron.LeveledCauldronBlock;
+import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import org.apache.commons.lang3.tuple.Triple;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Decrement Cauldron Fluid
@@ -33,17 +33,20 @@ import org.apache.commons.lang3.tuple.Triple;
 }
     POWER_DESC: This power will make it so when you click on a water cauldron, it will decrement the fluid level and reset your dyeable model color to white.
  */
-public class DecrementCauldronFluidAction {
-    public static ActionFactory<Triple<World, BlockPos, Direction>> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("decrement_cauldron_fluid"), new SerializableData(), DecrementCauldronFluidAction::action);
-    }
+public class DecrementCauldronFluidAction extends BlockActionType {
 
-    public static void action(SerializableData.Instance data, Triple<World, BlockPos, Direction> block) {
-        World world = block.getLeft();
-        BlockPos blockPos = block.getMiddle();
-        BlockState blockState = block.getLeft().getBlockState(blockPos);
+    @Override
+    public void accept(BlockActionContext context) {
+        World world = context.world();
+        BlockPos blockPos = context.pos();
+        BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() instanceof LeveledCauldronBlock) {
             LeveledCauldronBlock.decrementFluidLevel(blockState, world, blockPos);
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsBlockActions.DECREMENT_CAULDRON_FLUID;
     }
 }

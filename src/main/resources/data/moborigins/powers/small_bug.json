@@ -4,13 +4,13 @@
     "type": "apoli:attribute",
     "modifier": {
       "attribute": "minecraft:generic.max_health",
-      "value": -4.0,
-      "operation": "addition",
-      "name": "bee health reduction"
+      "amount": -4.0,
+      "operation": "add_value",
+      "id": "moborigins:small_bug/max_health"
     }
   },
   "mob_type": {
-    "type": "apoli:entity_group",
-    "group": "arthropod"
+    "type": "apoli:modify_type_tag",
+    "tag": "minecraft:arthropod"
   }
 }

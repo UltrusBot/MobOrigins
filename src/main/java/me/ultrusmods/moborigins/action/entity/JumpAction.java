@@ -1,10 +1,11 @@
 package me.ultrusmods.moborigins.action.entity;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
-import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.Entity;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
 import net.minecraft.entity.player.PlayerEntity;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Jump
@@ -19,15 +20,17 @@ import net.minecraft.entity.player.PlayerEntity;
     }
     POWER_DESC: Makes the entity jump when they break a block.
  */
-public class JumpAction {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("jump"), new SerializableData(),
-                JumpAction::jump);
-    }
+public class JumpAction extends EntityActionType {
 
-    private static void jump(SerializableData.Instance instance, Entity entity) {
-        if (entity instanceof PlayerEntity playerEntity) {
+    @Override
+    public void accept(EntityActionContext context) {
+        if (context.entity() instanceof PlayerEntity playerEntity) {
             playerEntity.jump();
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.JUMP;
     }
 }

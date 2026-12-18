@@ -7,7 +7,9 @@
     "moborigins:slimy_color",
     "moborigins:dyeable"
   ],
-  "icon": "minecraft:slime_ball",
+  "icon": {
+    "id": "minecraft:slime_ball"
+  },
   "impact": 1,
   "order": 3
 }

@@ -13,9 +13,8 @@
       }
     },
     "modifier": {
-      "name": "Extra Trident Damage",
-      "operation": "addition",
-      "value": 2.0
+      "operation": "add_base_early",
+      "amount": 2.0
     }
   },
   "trident_thrown": {
@@ -25,9 +24,8 @@
       "projectile": "minecraft:trident"
     },
     "modifier": {
-      "name": "Extra Trident Damage",
-      "operation": "addition",
-      "value": 2.0
+      "operation": "add_base_early",
+      "amount": 2.0
     },
     "condition": {
       "type": "origins:resource",
@@ -38,7 +36,7 @@
   },
   "riptide": {
     "type": "moborigins:riptide_override",
-    "trident_damage": "10",
+    "trident_damage": 10,
     "condition": {
       "type": "origins:resource",
       "resource": "*:trident_expert_power",

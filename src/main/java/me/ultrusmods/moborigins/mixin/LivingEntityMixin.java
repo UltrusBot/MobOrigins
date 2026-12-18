@@ -1,5 +1,6 @@
 package me.ultrusmods.moborigins.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import io.github.apace100.apoli.component.PowerHolderComponent;
 import me.ultrusmods.moborigins.power.FallSoundPower;
 import me.ultrusmods.moborigins.power.ModifyAttackDistanceScalingFactorPower;
@@ -26,10 +27,10 @@ public abstract class LivingEntityMixin extends Entity {
         super(entityType, world);
     }
 
-    @Inject(method = "tryUseTotem", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"), locals = LocalCapture.CAPTURE_FAILHARD)
-    public void tryUseTotem$MobOrigins(DamageSource source, CallbackInfoReturnable<Boolean> cir, ItemStack itemStack, ItemStack itemStack2, Hand[] var4, int var5, int var6, Hand hand) {
-        List<TotemChancePower> totemChancePowers = PowerHolderComponent.getPowers((LivingEntity) (Object) this, TotemChancePower.class);
-        if (totemChancePowers.size() > 0) {
+    @Inject(method = "tryUseTotem", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;decrement(I)V"))
+    public void tryUseTotem$MobOrigins(DamageSource source, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 1) ItemStack itemStack2) {
+        List<TotemChancePower> totemChancePowers = PowerHolderComponent.getPowerTypes((LivingEntity) (Object) this, TotemChancePower.class);
+        if (!totemChancePowers.isEmpty()) {
             float chance = totemChancePowers.stream().map(TotemChancePower::getBreakChance).reduce(Float::sum).get();
             if (((LivingEntity) (Object) this).getRandom().nextFloat() < chance) {
                 itemStack2.increment(1);
@@ -45,8 +46,8 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Inject(method = "getFallSound", at = @At("HEAD"), cancellable = true)
     public void getFallSounds$MobOrigins(int distance, CallbackInfoReturnable<SoundEvent> cir) {
-        List<FallSoundPower> powers = PowerHolderComponent.getPowers((LivingEntity)(Object)this, FallSoundPower.class);
-        if (powers.size() > 0) {
+        List<FallSoundPower> powers = PowerHolderComponent.getPowerTypes((LivingEntity)(Object)this, FallSoundPower.class);
+        if (!powers.isEmpty()) {
             FallSoundPower power = powers.get(0);
             cir.setReturnValue(distance > power.getDistance() ? power.getBigSound() : power.getSmallSound());
         }

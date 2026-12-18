@@ -2,16 +2,16 @@
   "type": "apoli:attribute",
   "modifiers": [
     {
-      "name": "Wolf Origin Bonus",
+      "id": "moborigins:powerful_wolf/max_health",
       "attribute": "minecraft:generic.max_health",
-      "value": 10.0,
-      "operation": "addition"
+      "amount": 10.0,
+      "operation": "add_value"
     },
     {
-      "name": "Wolf Origin Bonus",
+      "id": "moborigins:powerful_wolf/attack_damage",
       "attribute": "minecraft:generic.attack_damage",
-      "value": 2.0,
-      "operation": "addition"
+      "amount": 2.0,
+      "operation": "add_value"
     }
   ]
 }

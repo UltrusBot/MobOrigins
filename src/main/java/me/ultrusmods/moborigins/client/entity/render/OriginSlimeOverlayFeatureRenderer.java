@@ -1,12 +1,12 @@
 package me.ultrusmods.moborigins.client.entity.render;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.ultrusmods.moborigins.client.entity.model.OriginSlimeModel;
 import me.ultrusmods.moborigins.entity.slime.OriginSlimeEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -25,6 +25,7 @@ public class OriginSlimeOverlayFeatureRenderer<T extends OriginSlimeEntity> exte
         this.model = new OriginSlimeModel<>(loader.getModelPart(EntityModelLayers.SLIME_OUTER));
     }
 
+    @Override
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, T livingEntity, float f, float g, float h, float j, float k, float l) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = minecraftClient.hasOutline(livingEntity) && livingEntity.isInvisible();
@@ -39,7 +40,7 @@ public class OriginSlimeOverlayFeatureRenderer<T extends OriginSlimeEntity> exte
             this.getContextModel().copyStateTo(this.model);
             this.model.animateModel(livingEntity, f, g, h);
             this.model.setAngles(livingEntity, f, g, j, k, l);
-            this.model.render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(livingEntity, 0.0F), livingEntity.getRed(), livingEntity.getGreen(), livingEntity.getBlue(), 1.0F);
+            this.model.render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(livingEntity, 0.0F));
         }
     }
 }

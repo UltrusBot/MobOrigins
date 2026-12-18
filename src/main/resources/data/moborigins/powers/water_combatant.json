@@ -1,9 +1,8 @@
 {
   "type": "apoli:modify_damage_dealt",
   "modifier": {
-    "name": "Water combatant damage",
-    "operation": "addition",
-    "value": 3.0
+    "operation": "add_base_early",
+    "amount": 3.0
   },
   "condition": {
     "type": "apoli:in_block_anywhere",

@@ -1,7 +1,8 @@
 package me.ultrusmods.moborigins.mixin;
 
 
-import me.ultrusmods.moborigins.power.MobOriginsPowers;
+import io.github.apace100.apoli.component.PowerHolderComponent;
+import me.ultrusmods.moborigins.power.PillagerAlignedPower;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -28,14 +29,14 @@ public abstract class RavagerEntityMixin extends HostileEntity {
 
     @ModifyVariable(method = "roar()V", at = @At("STORE"), ordinal = 0)
     private List<Entity> roar$MobOrigins(List<Entity> list) {
-        list.removeIf(MobOriginsPowers.PILLAGER_ALIGNED::isActive);
+        list.removeIf(entity -> PowerHolderComponent.hasPowerType(entity, PillagerAlignedPower.class));
         return list;
     }
 
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (!this.hasPassengers() && !player.shouldCancelInteraction() && MobOriginsPowers.PILLAGER_ALIGNED.isActive(player)) {
+        if (!this.hasPassengers() && !player.shouldCancelInteraction() && PowerHolderComponent.hasPowerType(player, PillagerAlignedPower.class)) {
             if (!this.getWorld().isClient) {
                 player.startRiding(this);
             }
@@ -50,8 +51,8 @@ public abstract class RavagerEntityMixin extends HostileEntity {
     @Override
     public void travel(Vec3d movementInput) {
         if (this.isAlive()) {
-            Entity entity = this.getPrimaryPassenger();
-            if (this.hasPassengers() && entity instanceof LivingEntity livingEntity && MobOriginsPowers.PILLAGER_ALIGNED.isActive(livingEntity)) {
+            Entity entity = this.getFirstPassenger();
+            if (this.hasPassengers() && entity instanceof LivingEntity livingEntity && PowerHolderComponent.hasPowerType(livingEntity, PillagerAlignedPower.class)) {
                 this.setYaw(livingEntity.getYaw());
                 this.prevYaw = this.getYaw();
                 this.setPitch(livingEntity.getPitch() * 0.5F);

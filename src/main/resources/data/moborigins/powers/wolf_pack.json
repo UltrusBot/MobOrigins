@@ -3,15 +3,15 @@
   "modifiers":[
     {
       "attribute": "minecraft:generic.movement_speed",
-      "operation": "addition",
-      "value": 0.04,
-      "name": "wolf pack bonus"
+      "operation": "add_value",
+      "amount": 0.04,
+      "id": "moborigins:wolf_pack/movement_speed"
     },
     {
       "attribute": "minecraft:generic.attack_damage",
-      "operation": "addition",
-      "value": 2,
-      "name": "wolf pack bonus"
+      "operation": "add_value",
+      "amount": 2,
+      "id": "moborigins:wolf_pack/attack_damage"
     }
   ],
   "condition": {

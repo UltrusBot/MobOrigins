@@ -1,14 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Fall Sounds
@@ -25,17 +28,39 @@ import net.minecraft.sound.SoundEvents;
 }
     POWER_DESC: Changes the entity's fall sounds to the slimes squish sounds.
  */
-public class FallSoundPower extends Power {
+public class FallSoundPower extends PowerType {
+
+    public static final TypedDataObjectFactory<FallSoundPower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("distance", SerializableDataTypes.INT, 4)
+                    .add("small_fall_sound", SerializableDataTypes.SOUND_EVENT, SoundEvents.ENTITY_GENERIC_SMALL_FALL)
+                    .add("big_fall_sound", SerializableDataTypes.SOUND_EVENT, SoundEvents.ENTITY_GENERIC_BIG_FALL),
+            (data, condition) -> new FallSoundPower(
+                    data.get("distance"),
+                    data.get("small_fall_sound"),
+                    data.get("big_fall_sound"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("distance", powerType.distance)
+                    .set("small_fall_sound", powerType.smallSound)
+                    .set("big_fall_sound", powerType.bigSound)
+    );
 
     private final int distance;
     private final SoundEvent smallSound;
     private final SoundEvent bigSound;
 
-    public FallSoundPower(PowerType<?> type, LivingEntity entity, int distance, SoundEvent smallSound, SoundEvent bigSound) {
-        super(type, entity);
+    public FallSoundPower(int distance, SoundEvent smallSound, SoundEvent bigSound, Optional<EntityCondition> condition) {
+        super(condition);
         this.distance = distance;
         this.smallSound = smallSound;
         this.bigSound = bigSound;
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.FALL_SOUNDS;
     }
 
     public int getDistance() {
@@ -48,16 +73,5 @@ public class FallSoundPower extends Power {
 
     public SoundEvent getSmallSound() {
         return smallSound;
-    }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("fall_sounds"),
-                new SerializableData()
-                        .add("distance", SerializableDataTypes.INT, 4)
-                        .add("small_fall_sound", SerializableDataTypes.SOUND_EVENT, SoundEvents.ENTITY_GENERIC_SMALL_FALL)
-                        .add("big_fall_sound", SerializableDataTypes.SOUND_EVENT, SoundEvents.ENTITY_GENERIC_BIG_FALL),
-                data ->
-                        (type, player) -> new FallSoundPower(type, player, data.getInt("distance"), data.get("small_fall_sound"), data.get("big_fall_sound")))
-                .allowCondition();
     }
 }

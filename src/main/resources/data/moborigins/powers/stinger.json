@@ -3,7 +3,7 @@
   "entity_action": {
     "type": "apoli:apply_effect",
     "effect": {
-      "effect": "minecraft:poison",
+      "id": "minecraft:poison",
       "amplifier": 1,
       "duration": 60
     }

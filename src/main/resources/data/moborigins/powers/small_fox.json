@@ -2,8 +2,8 @@
   "type": "apoli:attribute",
   "modifier": {
     "attribute": "minecraft:generic.max_health",
-    "value": -4.0,
-    "operation": "addition",
-    "name": "fox health removal"
+    "amount": -4.0,
+    "operation": "add_value",
+    "id": "moborigins:small_fox/max_health"
   }
 }

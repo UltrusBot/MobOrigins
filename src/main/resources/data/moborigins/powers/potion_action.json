@@ -13,7 +13,7 @@
             "action": {
               "type": "apoli:apply_effect",
               "effect": {
-                "effect": "minecraft:fire_resistance",
+                "id": "minecraft:fire_resistance",
                 "duration": 200,
                 "amplifier": 0
               }
@@ -28,7 +28,7 @@
             "action": {
               "type": "apoli:apply_effect",
               "effect": {
-                "effect": "minecraft:slow_falling",
+                "id": "minecraft:slow_falling",
                 "duration": 200,
                 "amplifier": 0
               }
@@ -42,7 +42,7 @@
             "action": {
               "type": "apoli:apply_effect",
               "effect": {
-                "effect": "minecraft:water_breathing",
+                "id": "minecraft:water_breathing",
                 "duration": 200,
                 "amplifier": 0
               }
@@ -56,7 +56,7 @@
             "action": {
               "type": "apoli:apply_effect",
               "effect": {
-                "effect": "minecraft:speed",
+                "id": "minecraft:speed",
                 "duration": 200,
                 "amplifier": 0
               }

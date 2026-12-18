@@ -1,15 +1,19 @@
 package me.ultrusmods.moborigins.action.entity;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import me.ultrusmods.moborigins.network.FloatingItemPacket;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Show Floating Item
@@ -29,16 +33,33 @@ import net.minecraft.server.network.ServerPlayerEntity;
 }
     POWER_DESC: Shows a floating creeper head to the player when they take damage.
  */
-public class ShowFloatingItemAction {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("show_floating_item"), new SerializableData()
-                .add("item_stack", SerializableDataTypes.ITEM_STACK),
-                ((instance, entity) -> {
-                    if (entity.getWorld().isClient() && entity instanceof PlayerEntity playerEntity && playerEntity.getUuid() == MinecraftClient.getInstance().player.getUuid()) {
-                        MinecraftClient.getInstance().gameRenderer.showFloatingItem(instance.get("item_stack"));
-                    } else if (entity instanceof ServerPlayerEntity playerEntity) {
-                        ServerPlayNetworking.send(playerEntity, MobOriginsMod.id("floating_item"), PacketByteBufs.create().writeItemStack(instance.get("item_stack")));
-                    }
-                }));
+public class ShowFloatingItemAction extends EntityActionType {
+    public static TypedDataObjectFactory<ShowFloatingItemAction> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("item_stack", SerializableDataTypes.ITEM_STACK),
+            data -> new ShowFloatingItemAction(data.get("item_stack")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("item_stack", actionType.itemStack)
+    );
+
+    private final ItemStack itemStack;
+
+    public ShowFloatingItemAction(ItemStack itemStack) {
+        this.itemStack = itemStack;
+    }
+
+    @Override
+    public void accept(EntityActionContext context) {
+        Entity entity = context.entity();
+        if (entity instanceof ServerPlayerEntity player) {
+            ServerPlayNetworking.send(player, new FloatingItemPacket(itemStack.copy()));
+        } else if (entity.getWorld().isClient() && entity == MinecraftClient.getInstance().player) {
+            MinecraftClient.getInstance().gameRenderer.showFloatingItem(itemStack);
+        }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.SHOW_FLOATING_ITEM;
     }
 }

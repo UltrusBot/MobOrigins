@@ -5,15 +5,15 @@
     "modifiers": [
       {
         "attribute": "minecraft:generic.max_health",
-        "operation": "addition",
-        "value": -4,
-        "name": "snowgolem health decrease half"
+        "operation": "add_value",
+        "amount": -4,
+        "id": "moborigins:melting/half/max_health"
       },
       {
         "attribute": "minecraft:generic.movement_speed",
-        "operation": "addition",
-        "value": -0.02,
-        "name": "snowgolem speed decrease half"
+        "operation": "add_value",
+        "amount": -0.02,
+        "id": "moborigins:melting/half/movement_speed"
       }
     ],
     "tick_rate": 20,
@@ -29,15 +29,15 @@
     "modifiers": [
       {
         "attribute": "minecraft:generic.max_health",
-        "operation": "addition",
-        "value": -4,
-        "name": "snowgolem health decrease full"
+        "operation": "add_value",
+        "amount": -4,
+        "id": "moborigins:melting/full/max_health"
       },
       {
         "attribute": "minecraft:generic.movement_speed",
-        "operation": "addition",
-        "value": -0.02,
-        "name": "snowgolem speed decrease full"
+        "operation": "add_value",
+        "amount": -0.02,
+        "id": "moborigins:melting/full/movement_speed"
       }
     ],
     "tick_rate": 20,

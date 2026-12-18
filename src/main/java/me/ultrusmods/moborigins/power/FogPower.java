@@ -1,12 +1,15 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Fog
@@ -34,15 +37,39 @@ POWER_DESC: This makes it so the player has a thick white fog, which can be disa
 This looks like:
 ![Fog Image](../images/fog.png)
  */
-public class FogPower extends Power {
+public class FogPower extends PowerType {
+
+    public static final TypedDataObjectFactory<FogPower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("red", SerializableDataTypes.FLOAT, 1F)
+                    .add("green", SerializableDataTypes.FLOAT, 1F)
+                    .add("blue", SerializableDataTypes.FLOAT, 1F)
+                    .add("start", SerializableDataTypes.INT, -5)
+                    .add("end", SerializableDataTypes.INT, 30),
+            (data, condition) -> new FogPower(
+                    data.get("red"),
+                    data.get("green"),
+                    data.get("blue"),
+                    data.get("start"),
+                    data.get("end"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("red", powerType.red)
+                    .set("green", powerType.green)
+                    .set("blue", powerType.blue)
+                    .set("start", powerType.start)
+                    .set("end", powerType.end)
+    );
+
     private final float red;
     private final float green;
     private final float blue;
     private final int start;
     private final int end;
 
-    public FogPower(PowerType<?> type, LivingEntity entity, float red, float green, float blue, int start, int end) {
-        super(type, entity);
+    public FogPower(float red, float green, float blue, int start, int end, Optional<EntityCondition> condition) {
+        super(condition);
         this.red = red;
         this.green = green;
         this.blue = blue;
@@ -50,18 +77,9 @@ public class FogPower extends Power {
         this.end = end;
     }
 
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("fog"),
-                new SerializableData()
-                        .add("red", SerializableDataTypes.FLOAT, 1F)
-                        .add("green", SerializableDataTypes.FLOAT, 1F)
-                        .add("blue", SerializableDataTypes.FLOAT, 1F)
-                        .add("start", SerializableDataTypes.INT, -5)
-                        .add("end", SerializableDataTypes.INT, 30),
-                data ->
-                        (type, player) ->
-                                new FogPower(type, player, data.getFloat("red"), data.getFloat("green"), data.getFloat("blue"), data.getInt("start"), data.getInt("end")))
-                .allowCondition();
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.FOG;
     }
 
     public float getRed() {

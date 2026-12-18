@@ -2,7 +2,7 @@
   "type": "origins:modify_slipperiness",
   "modifier": {
     "operation": "set_base",
-    "value": 0.98
+    "amount": 0.98
   },
   "condition": {
     "type": "apoli:enchantment",
@@ -10,6 +10,6 @@
     "enchantment": "moborigins:ground_spikes",
     "calculation": "sum",
     "comparison": ">=",
-    "compare_to": "1"
+    "compare_to": 1
   }
 }

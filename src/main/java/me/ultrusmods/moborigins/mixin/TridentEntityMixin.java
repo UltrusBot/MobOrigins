@@ -30,7 +30,7 @@ public abstract class TridentEntityMixin extends PersistentProjectileEntity {
         Entity tridentThrower = this.getOwner();
         if (this.getWorld().isThundering()) { return; } // Regular channeling behavior if thundering
 
-        PowerHolderComponent.getPowers(tridentThrower, ChannelingOverridePower.class).forEach(channelingOverridePower -> {
+        PowerHolderComponent.getPowerTypes(tridentThrower, ChannelingOverridePower.class).forEach(channelingOverridePower -> {
             if (channelingOverridePower.isActive()) {
                 channelingOverridePower.executeAction(tridentThrower);
                 if (this.getWorld() instanceof ServerWorld) {
@@ -39,6 +39,7 @@ public abstract class TridentEntityMixin extends PersistentProjectileEntity {
                     BlockPos blockPos = entity.getBlockPos();
                     if (this.getWorld().isSkyVisible(blockPos)) {
                         LightningEntity lightningEntity = EntityType.LIGHTNING_BOLT.create(this.getWorld());
+                        if (lightningEntity == null) return;
                         lightningEntity.refreshPositionAfterTeleport(Vec3d.ofBottomCenter(blockPos));
                         lightningEntity.setChanneler(tridentThrower instanceof ServerPlayerEntity ? (ServerPlayerEntity)tridentThrower : null);
                         this.getWorld().spawnEntity(lightningEntity);

@@ -1,6 +1,7 @@
 package me.ultrusmods.moborigins.mixin;
 
-import me.ultrusmods.moborigins.power.MobOriginsPowers;
+import io.github.apace100.apoli.component.PowerHolderComponent;
+import me.ultrusmods.moborigins.power.QueenBeePower;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -15,7 +16,7 @@ public class BeehiveBlockEntityMixin {
 
     @Inject(method = "angerBees", at = @At("HEAD"), cancellable = true)
     public void angerBees$MobOrigins(@Nullable PlayerEntity player, BlockState state, BeehiveBlockEntity.BeeState beeState, CallbackInfo ci) {
-        if (MobOriginsPowers.QUEEN_BEE.isActive(player)) {
+        if (PowerHolderComponent.hasPowerType(player, QueenBeePower.class)) {
             ci.cancel();
         }
     }

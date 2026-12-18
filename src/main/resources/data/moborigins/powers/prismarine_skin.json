@@ -2,9 +2,9 @@
 {
   "type": "apoli:attribute",
   "modifier": {
-    "name": "Prismarine Skin Bonus",
+    "id": "moborigins:prismarine_skin/armor",
     "attribute": "minecraft:generic.armor",
-    "value": 2.0,
-    "operation": "addition"
+    "amount": 2.0,
+    "operation": "add_value"
   }
 }

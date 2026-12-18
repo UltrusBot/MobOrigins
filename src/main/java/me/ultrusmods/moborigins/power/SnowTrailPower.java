@@ -1,15 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
-import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Snow Trail
@@ -21,29 +23,30 @@ import net.minecraft.util.math.MathHelper;
 }
     POWER_DESC: Leaves a trail of snow wherever the entity walks.
  */
-public class SnowTrailPower extends Power {
-    public SnowTrailPower(PowerType<Power> type, LivingEntity livingEntity) {
-        super(type, livingEntity);
-        setTicking(false);
+public class SnowTrailPower extends PowerType {
+
+    public SnowTrailPower(Optional<EntityCondition> condition) {
+        super(condition);
+        setTicking();
     }
 
     @Override
-    public void tick() {
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.SNOW_TRAIL;
+    }
+
+    @Override
+    public void serverTick() {
+        LivingEntity entity = getHolder();
         BlockState blockState = Blocks.SNOW.getDefaultState();
         for(int l = 0; l < 4; ++l) {
-            int i = MathHelper.floor(this.entity.getX() + (double)((float)(l % 2 * 2 - 1) * 0.25F));
-            int j = MathHelper.floor(this.entity.getY());
-            int k = MathHelper.floor(this.entity.getZ() + (double)((float)(l / 2 % 2 * 2 - 1) * 0.25F));
+            int i = MathHelper.floor(entity.getX() + (double)((float)(l % 2 * 2 - 1) * 0.25F));
+            int j = MathHelper.floor(entity.getY());
+            int k = MathHelper.floor(entity.getZ() + (double)((float)(l / 2 % 2 * 2 - 1) * 0.25F));
             BlockPos blockPos = new BlockPos(i, j, k);
-            if (this.entity.getWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.entity.getWorld(), blockPos)) {
-                this.entity.getWorld().setBlockState(blockPos, blockState);
+            if (entity.getWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(entity.getWorld(), blockPos)) {
+                entity.getWorld().setBlockState(blockPos, blockState);
             }
         }
     }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("snow_trail"), new SerializableData(),
-                data -> SnowTrailPower::new).allowCondition();
-    }
-
 }

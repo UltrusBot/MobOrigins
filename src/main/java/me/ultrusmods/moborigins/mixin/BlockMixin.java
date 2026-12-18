@@ -16,8 +16,8 @@ import java.util.List;
 public class BlockMixin {
     @Inject(method = "onEntityLand", at = @At("HEAD"), cancellable = true)
     public void onEntityLand(BlockView world, Entity entity, CallbackInfo ci) {
-        if (entity.isLiving() && !entity.bypassesLandingEffects() && PowerHolderComponent.hasPower(entity, BouncePower.class)) {
-            List<BouncePower> powers = PowerHolderComponent.getPowers(entity, BouncePower.class);
+        if (entity.isLiving() && !entity.bypassesLandingEffects() && PowerHolderComponent.hasPowerType(entity, BouncePower.class)) {
+            List<BouncePower> powers = PowerHolderComponent.getPowerTypes(entity, BouncePower.class);
             var velocity = powers.stream().map(BouncePower::getVelocity).reduce(Double::sum).get();
             entity.setVelocity(entity.getVelocity().multiply(1.0, velocity, 1.0));
             ci.cancel();

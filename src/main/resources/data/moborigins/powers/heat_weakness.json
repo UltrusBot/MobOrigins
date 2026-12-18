@@ -4,11 +4,7 @@
   "onset_delay": 1,
   "damage": 2,
   "damage_easy": 1,
-  "damage_source": {
-    "name": "onFire",
-    "unblockable": true,
-    "bypasses_armor": true
-  },
+  "damage_type": "minecraft:on_fire",
   "protection_enchantment": "moborigins:heat_protection",
   "protection_effectiveness": 1.0,
   "condition": {

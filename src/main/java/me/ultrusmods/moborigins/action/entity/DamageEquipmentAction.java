@@ -1,12 +1,17 @@
 package me.ultrusmods.moborigins.action.entity;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.Entity;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
 /** {DOCS}
     NAME: Damage Equipment
     DESC: Damages an entity's equipment at a specified slot by a specified amount.
@@ -28,24 +33,41 @@ import net.minecraft.item.ItemStack;
 }
     POWER_DESC: Damages the entity's helmet slot item by 1 every 2 seconds while they are exposed to the sun.
  */
-public class DamageEquipmentAction {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("damage_equipment"), new SerializableData()
-                .add("equipment_slot", SerializableDataTypes.EQUIPMENT_SLOT)
-                .add("amount", SerializableDataTypes.INT),
-                DamageEquipmentAction::damageEquipment);
+public class DamageEquipmentAction extends EntityActionType {
+    public static TypedDataObjectFactory<DamageEquipmentAction> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("equipment_slot", SerializableDataTypes.EQUIPMENT_SLOT)
+                    .add("amount", SerializableDataTypes.INT),
+            data -> new DamageEquipmentAction(data.get("equipment_slot"), data.getInt("amount")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("equipment_slot", actionType.slot)
+                    .set("amount", actionType.amount)
+    );
+
+    private final EquipmentSlot slot;
+    private final int amount;
+
+    public DamageEquipmentAction(EquipmentSlot slot, int amount) {
+        this.slot = slot;
+        this.amount = amount;
     }
 
-    private static void damageEquipment(SerializableData.Instance data, Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
-            ItemStack itemStack = livingEntity.getEquippedStack(data.get("equipment_slot"));
+    @Override
+    public void accept(EntityActionContext context) {
+        if (context.entity() instanceof LivingEntity livingEntity) {
+            ItemStack itemStack = livingEntity.getEquippedStack(slot);
             if (!itemStack.isEmpty() && itemStack.isDamageable()) {
-                itemStack.setDamage(itemStack.getDamage() + data.getInt("amount"));
+                itemStack.setDamage(itemStack.getDamage() + amount);
                 if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                    livingEntity.sendEquipmentBreakStatus(data.get("equipment_slot"));
-                    livingEntity.equipStack(data.get("equipment_slot"), ItemStack.EMPTY);
+                    livingEntity.sendEquipmentBreakStatus(itemStack.getItem(), slot);
+                    livingEntity.equipStack(slot, ItemStack.EMPTY);
                 }
             }
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.DAMAGE_EQUIPMENT;
     }
 }

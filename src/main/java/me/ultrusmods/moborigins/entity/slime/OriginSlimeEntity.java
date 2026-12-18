@@ -1,6 +1,7 @@
 package me.ultrusmods.moborigins.entity.slime;
 
 import me.ultrusmods.moborigins.entity.MobOriginsEntities;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.Goal;
@@ -13,7 +14,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.HorseBaseEntity;
+import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -21,6 +22,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -67,13 +69,14 @@ public class OriginSlimeEntity extends MobEntity {
         this.targetSelector.add(2, new OriginSlimeAttackWithOwnerGoal(this));
     }
 
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(SLIME_SIZE, 1);
-        this.dataTracker.startTracking(OWNER_UUID, Optional.empty());
-        this.dataTracker.startTracking(RED, 0.6F);
-        this.dataTracker.startTracking(GREEN, 1.0F);
-        this.dataTracker.startTracking(BLUE, 0.5F);
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(SLIME_SIZE, 1);
+        builder.add(OWNER_UUID, Optional.empty());
+        builder.add(RED, 0.6F);
+        builder.add(GREEN, 1.0F);
+        builder.add(BLUE, 0.5F);
     }
 
     public void setSize(int size, boolean heal) {
@@ -165,7 +168,7 @@ public class OriginSlimeEntity extends MobEntity {
                 return tameableEntity.getOwner() != owner;
             } else if (target instanceof PlayerEntity && owner instanceof PlayerEntity && !((PlayerEntity)owner).shouldDamagePlayer((PlayerEntity)target)) {
                 return false;
-            } else return !(target instanceof HorseBaseEntity) || !((HorseBaseEntity) target).isTame();
+            } else return !(target instanceof HorseEntity) || !((HorseEntity) target).isTame();
         } else {
             return false;
         }
@@ -194,8 +197,8 @@ public class OriginSlimeEntity extends MobEntity {
 
     @Override
     public void onDeath(DamageSource source) {
-        if (!this.getWorld().isClient && this.getWorld().getGameRules().getBooleanValue(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayerEntity) {
-            this.getOwner().sendSystemMessage(this.getDamageTracker().getDeathMessage());
+        if (!this.getWorld().isClient && this.getWorld().getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES) && this.getOwner() instanceof ServerPlayerEntity) {
+            this.getOwner().sendMessage(this.getDamageTracker().getDeathMessage());
         }
 
         super.onDeath(source);
@@ -255,8 +258,8 @@ public class OriginSlimeEntity extends MobEntity {
     }
 
     @Override
-    public void onTrackedDataUpdate(TrackedData<?> data) {
-        if (SLIME_SIZE.equals(data)) {
+    public void onTrackedDataSet(TrackedData<?> trackedData) {
+        if (SLIME_SIZE.equals(trackedData)) {
             this.calculateDimensions();
             this.setYaw(this.headYaw);
             this.bodyYaw = this.headYaw;
@@ -264,8 +267,7 @@ public class OriginSlimeEntity extends MobEntity {
                 this.onSwimmingStart();
             }
         }
-
-        super.onTrackedDataUpdate(data);
+        super.onTrackedDataSet(trackedData);
     }
 
     public void remove(RemovalReason reason) {
@@ -298,16 +300,17 @@ public class OriginSlimeEntity extends MobEntity {
 
         super.remove(reason);
     }
-    @Nullable
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable NbtCompound entityNbt) {
+    
+    @Override
+    public @Nullable EntityData initialize(ServerWorldAccess serverWorldAccess, LocalDifficulty localDifficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         int i = this.random.nextInt(3);
-        if (i < 2 && this.random.nextFloat() < 0.5F * difficulty.getClampedLocalDifficulty()) {
+        if (i < 2 && this.random.nextFloat() < 0.5F * localDifficulty.getClampedLocalDifficulty()) {
             ++i;
         }
 
         int j = 1 << i;
         this.setSize(j, true);
-        return super.initialize(world, difficulty, spawnReason, entityData, entityNbt);
+        return super.initialize(serverWorldAccess, localDifficulty, spawnReason, entityData);
     }
 
     public void pushAwayFrom(Entity entity) {
@@ -327,17 +330,16 @@ public class OriginSlimeEntity extends MobEntity {
             int i = this.getSize();
             if (this.squaredDistanceTo(target) < 0.6D * (double)i * 0.6D * (double)i && this.canSee(target) && target.damage(this.getDamageSources().mobAttack(this), this.getDamageAmount())) {
                 this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                this.applyDamageEffects(this, target);
+                DamageSource damageSource = this.getDamageSources().mobAttack(this);
+                World world = this.getWorld();
+                if (world instanceof ServerWorld) {
+                    ServerWorld serverWorld = (ServerWorld)world;
+                    EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
+                }
             }
         }
 
     }
-
-    @Override
-    protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
-        return 0.625F * dimensions.height;
-    }
-
 
     protected boolean canAttack() {
         return true;
@@ -368,7 +370,7 @@ public class OriginSlimeEntity extends MobEntity {
     }
 
     @Override
-    public int getLookPitchSpeed() {
+    public int getMaxLookPitchChange() {
         return 0;
     }
 
@@ -377,9 +379,9 @@ public class OriginSlimeEntity extends MobEntity {
     }
 
     @Override
-    protected void jump() {
+    public void jump() {
         Vec3d vec3d = this.getVelocity();
-        this.setVelocity(vec3d.x, this.getJumpVelocity(), vec3d.z);
+        this.setVelocity(vec3d.x, (double)this.getJumpVelocity(), vec3d.z);
         this.velocityDirty = true;
     }
 
@@ -393,8 +395,8 @@ public class OriginSlimeEntity extends MobEntity {
     }
 
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
-        return super.getDimensions(pose).scaled(0.255F * (float)this.getSize());
+    public EntityDimensions getBaseDimensions(EntityPose entityPose) {
+        return super.getBaseDimensions(entityPose).scaled((float)this.getSize());
     }
 
     static {

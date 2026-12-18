@@ -1,15 +1,17 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.action.EntityAction;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Consumer;
+import java.util.Optional;
+
 /** {DOCS}
  NAME: Channeling Override
  DESC: Allows using the channeling enchantment without having the enchantment, and allows you to specify an action to be performed on the trident thrower or the entity hit by the lightning bolt.
@@ -31,33 +33,41 @@ import java.util.function.Consumer;
  POWER_DESC: This power allows using the channeling enchantment without having the enchantment, and causes the trident thrower to explode and the entity hit by the lightning bolt to be launched into the air.
 
  */
-public class ChannelingOverridePower extends Power {
-    private final Consumer<Entity> entityAction;
-    private final Consumer<Entity> hitEntityAction;
-    public ChannelingOverridePower(PowerType<?> type, LivingEntity entity, Consumer<Entity> entityAction, Consumer<Entity> hitEntityAction ) {
-        super(type, entity);
+public class ChannelingOverridePower extends PowerType {
+
+    public static final TypedDataObjectFactory<ChannelingOverridePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("entity_action", EntityAction.DATA_TYPE.optional(), Optional.empty())
+                    .add("hit_entity_action", EntityAction.DATA_TYPE.optional(), Optional.empty()),
+            (data, condition) -> new ChannelingOverridePower(
+                    data.get("entity_action"),
+                    data.get("hit_entity_action"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("entity_action", powerType.entityAction)
+                    .set("hit_entity_action", powerType.hitEntityAction)
+    );
+
+    private final Optional<EntityAction> entityAction;
+    private final Optional<EntityAction> hitEntityAction;
+
+    public ChannelingOverridePower(Optional<EntityAction> entityAction, Optional<EntityAction> hitEntityAction, Optional<EntityCondition> condition) {
+        super(condition);
         this.entityAction = entityAction;
         this.hitEntityAction = hitEntityAction;
     }
-    public void executeAction(Entity entity) {
-        if (entityAction != null) {
-            entityAction.accept(entity);
-        }
-    }
-    public void executeHitAction(Entity hitEntity) {
-        if (hitEntityAction != null) {
-            hitEntityAction.accept(hitEntity);
-        }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.CHANNELING_OVERRIDE;
     }
 
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("channeling_override"),
-                new SerializableData()
-                        .add("entity_action", ApoliDataTypes.ENTITY_ACTION, null)
-                        .add("hit_entity_action", ApoliDataTypes.ENTITY_ACTION, null),
-                data ->
-                        (type, player) ->
-                                new ChannelingOverridePower(type, player, data.get("entity_action"), data.get("hit_entity_action")))
-                .allowCondition();
+    public void executeAction(Entity entity) {
+        entityAction.ifPresent(action -> action.execute(entity));
+    }
+
+    public void executeHitAction(Entity hitEntity) {
+        hitEntityAction.ifPresent(action -> action.execute(hitEntity));
     }
 }

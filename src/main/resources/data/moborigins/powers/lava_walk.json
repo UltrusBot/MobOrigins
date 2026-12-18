@@ -31,9 +31,9 @@
     "type": "apoli:conditioned_attribute",
     "modifier": {
       "attribute": "generic.movement_speed",
-      "operation": "addition",
-      "value": 0.145,
-      "name": "strider lava bonus"
+      "operation": "add_value",
+      "amount": 0.145,
+      "id": "moborigins:lava_walk/movement_speed"
     },
     "condition": {
       "type": "apoli:in_block",

@@ -1,8 +1,12 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import net.minecraft.entity.LivingEntity;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Hostile Axolotls
@@ -14,8 +18,14 @@ import net.minecraft.entity.LivingEntity;
     }
     POWER_DESC: This makes axolotls hostile to the entity.
  */
-public class HostileAxolotlsPower extends Power {
-    public HostileAxolotlsPower(PowerType<?> type, LivingEntity entity) {
-        super(type, entity);
+public class HostileAxolotlsPower extends PowerType {
+
+    public HostileAxolotlsPower(Optional<EntityCondition> condition) {
+        super(condition);
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.HOSTILE_AXOLOTLS;
     }
 }

@@ -11,8 +11,8 @@
       }
     },
     "modifier": {
-      "value": 3,
-      "operation": "addition"
+      "amount": 3,
+      "operation": "add_base_early"
     }
   },
   "resistance": {
@@ -22,8 +22,8 @@
       "name": "freeze"
     },
     "modifier": {
-      "operation": "multiply_total",
-      "value": -1
+      "operation": "multiply_total_multiplicative",
+      "amount": -1
     }
   }
 

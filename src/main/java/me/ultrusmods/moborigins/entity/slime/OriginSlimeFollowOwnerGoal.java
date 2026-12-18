@@ -71,7 +71,7 @@ public class OriginSlimeFollowOwnerGoal extends Goal {
     }
 
     public void tick() {
-        this.tameable.getLookControl().lookAt(this.owner, 10.0F, (float)this.tameable.getLookPitchSpeed());
+        this.tameable.getLookControl().lookAt(this.owner, 10.0F, (float)this.tameable.getMaxLookPitchChange());
         if (--this.updateCountdownTicks <= 0) {
             this.updateCountdownTicks = 10;
             if (!this.tameable.isLeashed() && !this.tameable.hasVehicle()) {
@@ -113,7 +113,8 @@ public class OriginSlimeFollowOwnerGoal extends Goal {
     }
 
     private boolean canTeleportTo(BlockPos pos) {
-        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(this.world, pos.mutableCopy());
+        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(this.tameable, pos);
+
         if (pathNodeType != PathNodeType.WALKABLE) {
             return false;
         } else {

@@ -1,5 +1,5 @@
 {
-  "type": "apoli:entity_group",
-  "group": "illager",
+  "type": "apoli:modify_type_tag",
+  "tag": "minecraft:illager",
   "hidden": true
 }

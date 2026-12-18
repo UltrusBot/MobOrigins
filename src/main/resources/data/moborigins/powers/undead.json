@@ -36,7 +36,7 @@
     }
   },
   "undead": {
-    "type": "apoli:entity_group",
-    "group": "undead"
+    "type": "apoli:modify_type_tag",
+    "tag": "minecraft:undead"
   }
 }

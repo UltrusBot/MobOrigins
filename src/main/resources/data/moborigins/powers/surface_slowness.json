@@ -3,8 +3,8 @@
   "hidden": true,
   "modifier": {
     "attribute": "generic.movement_speed",
-    "operation": "multiply_total",
-    "value": -0.4,
-    "name": "strider land penalty"
+    "operation": "add_multiplied_total",
+    "amount": -0.4,
+    "id": "moborigins:surface_slowness/movement_speed"
   }
 }

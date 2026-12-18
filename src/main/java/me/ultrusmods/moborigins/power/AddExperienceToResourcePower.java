@@ -1,14 +1,20 @@
 package me.ultrusmods.moborigins.power;
 
 import io.github.apace100.apoli.component.PowerHolderComponent;
+import io.github.apace100.apoli.condition.EntityCondition;
 import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.VariableIntPower;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.PowerReference;
+import io.github.apace100.apoli.power.type.PowerType;
+import io.github.apace100.apoli.power.type.VariableIntPowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Add Experience to Resource
@@ -34,31 +40,40 @@ import net.minecraft.entity.LivingEntity;
 }
     POWER_DESC: Defines a resource, and adds xp to it.
  */
-public class AddExperienceToResourcePower extends Power {
-    private final PowerType<?> resourceType;
+public class AddExperienceToResourcePower extends PowerType {
+    public static final TypedDataObjectFactory<AddExperienceToResourcePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("resource", ApoliDataTypes.POWER_REFERENCE),
+            (data, condition) -> new AddExperienceToResourcePower(
+                    data.get("resource"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("resource", powerType.resource)
+    );
 
-    public AddExperienceToResourcePower(PowerType<?> type, LivingEntity entity, PowerType<?> resource) {
-        super(type, entity);
-        this.resourceType = resource;
+
+    private final PowerReference resource;
+    public AddExperienceToResourcePower(PowerReference resource, Optional<EntityCondition> condition) {
+        super(condition);
+        this.resource = resource;
     }
-    public int addToResource(int value) {
-        Power resource = PowerHolderComponent.KEY.get(entity).getPower(resourceType);
+
+    public int addToResource(int value, LivingEntity entity) {
+        @Nullable PowerType resourcePower = resource.getNullablePowerType(entity);
+
         int amount = 0;
-        if (resource instanceof VariableIntPower power) {
+        if (resourcePower instanceof VariableIntPowerType power) {
             amount = Math.min(power.getMax() - power.getValue(), value);
             power.setValue(power.getValue() + amount);
-            PowerHolderComponent.syncPower(entity, resourceType);
+            PowerHolderComponent.syncPower(entity, resource);
         }
         return value - amount;
 
     }
 
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("add_experience_to_resource"),
-                new SerializableData()
-                        .add("resource", ApoliDataTypes.POWER_TYPE, null),
-                data ->
-                        (type, livingEntity) -> new AddExperienceToResourcePower(type, livingEntity, data.get("resource")))
-                .allowCondition();
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.ADD_EXPERIENCE_TO_RESOURCE;
     }
 }

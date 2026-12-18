@@ -1,11 +1,12 @@
 package me.ultrusmods.moborigins.condition.entity;
 
 
-import io.github.apace100.apoli.power.factory.condition.ConditionFactory;
-import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
+import io.github.apace100.apoli.condition.ConditionConfiguration;
+import io.github.apace100.apoli.condition.context.EntityConditionContext;
+import io.github.apace100.apoli.condition.type.EntityConditionType;
+import me.ultrusmods.moborigins.register.MobOriginsEntityConditionFactories;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Is First Person
@@ -19,15 +20,18 @@ import net.minecraft.entity.Entity;
 }
     POWER_DESC: Checks if the player is in first person.
  */
-public class CameraCondition {
-    public static ConditionFactory<Entity> createFactory() {
-        return new ConditionFactory<>(MobOriginsMod.id("is_first_person"), new SerializableData(),
-                (data, entity) -> {
-                    if (entity.getWorld().isClient) {
-                        return MinecraftClient.getInstance().options.getPerspective().isFirstPerson();
-                    } else {
-                        return false;
-                    }
-                });
+public class CameraCondition extends EntityConditionType {
+    @Override
+    public boolean test(EntityConditionContext context) {
+        if (context.world().isClient) {
+            return MinecraftClient.getInstance().options.getPerspective().isFirstPerson();
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public @NotNull ConditionConfiguration<?> getConfig() {
+        return MobOriginsEntityConditionFactories.CAMERA_CONDITION;
     }
 }

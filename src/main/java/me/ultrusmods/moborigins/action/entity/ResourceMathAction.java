@@ -1,17 +1,22 @@
 package me.ultrusmods.moborigins.action.entity;
 
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.EntityActionContext;
+import io.github.apace100.apoli.action.type.EntityActionType;
 import io.github.apace100.apoli.component.PowerHolderComponent;
 import io.github.apace100.apoli.data.ApoliDataTypes;
-import io.github.apace100.apoli.power.CooldownPower;
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.VariableIntPower;
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerReference;
+import io.github.apace100.apoli.power.type.CooldownPowerType;
+import io.github.apace100.apoli.power.type.PowerType;
+import io.github.apace100.apoli.power.type.VariableIntPowerType;
 import io.github.apace100.calio.data.SerializableData;
-import me.ultrusmods.moborigins.MobOriginsMod;
 import me.ultrusmods.moborigins.data.MathOperation;
 import me.ultrusmods.moborigins.data.MobOriginsDataTypes;
-import net.minecraft.entity.Entity;
+import me.ultrusmods.moborigins.register.MobOriginsEntityActionTypes;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /** {DOCS}
     NAME: Resource Math
     DESC: This action type allows to do math, from one resource onto another.
@@ -66,41 +71,58 @@ import net.minecraft.entity.Entity;
 }
     POWER_DESC: This power defines two resources, and allows using the primary active to add the value of the secondary resource to the primary resource, and the secondary active to add the value of the primary resource to the secondary resource.
  */
-public class ResourceMathAction {
-    public static ActionFactory<Entity> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("resource_math"), new SerializableData()
-                .add("to_resource", ApoliDataTypes.POWER_TYPE)
-                .add("operator", MobOriginsDataTypes.MATH_OPERATOR)
-                .add("from_resource", ApoliDataTypes.POWER_TYPE),
-        ResourceMathAction::resourceMath);
+public class ResourceMathAction extends EntityActionType {
+    public static TypedDataObjectFactory<ResourceMathAction> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("to_resource", ApoliDataTypes.POWER_REFERENCE)
+                    .add("operator", MobOriginsDataTypes.MATH_OPERATOR)
+                    .add("from_resource", ApoliDataTypes.POWER_REFERENCE),
+            data -> new ResourceMathAction(data.get("to_resource"), data.get("operator"), data.get("from_resource")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("to_resource", actionType.toResource)
+                    .set("operator", actionType.operator)
+                    .set("from_resource", actionType.fromResource)
+    );
+
+    private final PowerReference toResource;
+    private final MathOperation operator;
+    private final PowerReference fromResource;
+
+    public ResourceMathAction(PowerReference toResource, MathOperation operator, PowerReference fromResource) {
+        this.toResource = toResource;
+        this.operator = operator;
+        this.fromResource = fromResource;
     }
 
-    private static void resourceMath(SerializableData.Instance instance, Entity entity) {
-        PowerHolderComponent component = PowerHolderComponent.KEY.get(entity);
-        PowerType<?> fromType = instance.get("from_resource");
-        PowerType<?> toType = instance.get("to_resource");
-        MathOperation mathOperation = instance.get("operator");
-        Power from = component.getPower(fromType);
-        Power to = component.getPower(toType);
+
+
+    @Override
+    public void accept(EntityActionContext context) {
+        @Nullable PowerType from = fromResource.getNullablePowerType(context.entity());
+        @Nullable PowerType to = toResource.getNullablePowerType(context.entity());
+
+        if (from == null || to == null) {
+            return;
+        }
 
         int toVal;
         int fromVal;
-        if (to instanceof VariableIntPower toPower) {
+        if (to instanceof VariableIntPowerType toPower) {
             toVal = toPower.getValue();
-        } else if (to instanceof CooldownPower toPower) {
+        } else if (to instanceof CooldownPowerType toPower) {
             toVal = toPower.getRemainingTicks();
         } else {
             return;
         }
 
-        if (from instanceof VariableIntPower toPower) {
+        if (from instanceof VariableIntPowerType toPower) {
             fromVal = toPower.getValue();
-        } else if (from instanceof CooldownPower toPower) {
+        } else if (from instanceof CooldownPowerType toPower) {
             fromVal = toPower.getRemainingTicks();
         } else {
             return;
         }
-        switch (mathOperation) {
+        switch (operator) {
             case ADD -> toVal += fromVal;
             case SUBTRACT -> toVal -= fromVal;
             case MULTIPLY -> toVal *= fromVal;
@@ -108,17 +130,22 @@ public class ResourceMathAction {
             case MOD -> toVal %= fromVal;
             case SET -> toVal = fromVal;
             case EXPONENT -> toVal = (int) Math.pow(toVal, fromVal);
-            default -> throw new IllegalStateException("Unexpected value: " + mathOperation);
+            default -> throw new IllegalStateException("Unexpected value: " + operator);
         }
 
-        if (to instanceof VariableIntPower toPower) {
+        if (to instanceof VariableIntPowerType toPower) {
             toPower.setValue(toVal);
-            PowerHolderComponent.syncPower(entity, toType);
+            PowerHolderComponent.syncPower(context.entity(), toResource);
         }
 
-        if (to instanceof CooldownPower toPower) {
+        if (to instanceof CooldownPowerType toPower) {
             toPower.setCooldown(toVal);
-            PowerHolderComponent.syncPower(entity, toType);
+            PowerHolderComponent.syncPower(context.entity(), toResource);
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsEntityActionTypes.RESOURCE_MATH;
     }
 }

@@ -3,7 +3,7 @@
   "entity_action": {
     "type": "apoli:apply_effect",
     "effect": {
-      "effect": "minecraft:regeneration",
+      "id": "minecraft:regeneration",
       "duration": 200,
       "amplifier": 0
     }
@@ -15,7 +15,7 @@
       "type": "apoli:in_tag",
       "tag": "minecraft:flowers"
     },
-    "radius": "3",
+    "radius": 3,
     "shape": "cube",
     "comparison": ">=",
     "compare_to": 3

@@ -17,7 +17,9 @@
     "origins:air_from_potions"
   ],
   "unchoosable": true,
-  "icon": "minecraft:prismarine_crystals",
+  "icon": {
+    "id": "minecraft:prismarine_crystals"
+  },
   "order": 6,
   "impact": 3
 }

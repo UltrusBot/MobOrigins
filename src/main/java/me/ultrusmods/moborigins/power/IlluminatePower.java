@@ -1,13 +1,16 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
 import net.minecraft.util.math.MathHelper;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** {DOCS}
     NAME: Illuminate
@@ -29,24 +32,32 @@ import net.minecraft.util.math.MathHelper;
 
     POWER_DESC: This power makes it so when you are not exposed to the sun (eg: in a cave, or at night) you glow just like a glow squid.
  */
-public class IlluminatePower extends Power {
+public class IlluminatePower extends PowerType {
+
+    public static final TypedDataObjectFactory<IlluminatePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("light", SerializableDataTypes.INT, 15),
+            (data, condition) -> new IlluminatePower(
+                    data.get("light"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("light", powerType.light)
+    );
+
     private final int light;
 
-    public IlluminatePower(PowerType<?> type, LivingEntity entity, int light) {
-        super(type, entity);
+    public IlluminatePower(int light, Optional<EntityCondition> condition) {
+        super(condition);
         this.light = MathHelper.clamp(light, 0, 15);
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.ILLUMINATE;
     }
 
     public int getLight() {
         return light;
-    }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("illuminate"),
-                new SerializableData()
-                        .add("light", SerializableDataTypes.INT, 15),
-                data ->
-                        (type, livingEntity) -> new IlluminatePower(type, livingEntity, data.getInt("light")))
-                .allowCondition();
     }
 }

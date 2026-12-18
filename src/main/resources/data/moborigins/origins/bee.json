@@ -7,7 +7,9 @@
     "moborigins:bee_wings",
     "origins:vegetarian"
   ],
-  "icon": "minecraft:honeycomb",
+  "icon": {
+    "id": "minecraft:honeycomb"
+  },
   "order": 4,
   "impact": 2
 }

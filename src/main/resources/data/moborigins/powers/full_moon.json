@@ -3,21 +3,21 @@
   "modifiers": [
     {
       "attribute": "generic.movement_speed",
-      "operation": "addition",
-      "value": 0.07,
-      "name": "full moon wolf bonus"
+      "operation": "add_value",
+      "amount": 0.07,
+      "id": "moborigins:full_moon/movement_speed"
     },
     {
       "attribute": "generic.max_health",
-      "operation": "addition",
-      "value": 4.0,
-      "name": "full moon wolf bonus"
+      "operation": "add_value",
+      "amount": 4.0,
+      "id": "moborigins:full_moon/max_health"
     },
     {
       "attribute": "generic.attack_damage",
-      "operation": "addition",
-      "value": 2.0,
-      "name": "full moon wolf bonus"
+      "operation": "add_value",
+      "amount": 2.0,
+      "id": "moborigins:full_moon/attack_damage"
     }
   ],
   "condition": {

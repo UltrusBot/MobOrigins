@@ -17,8 +17,8 @@ public abstract class EntityRendererMixin<T extends Entity> {
 
     @Inject(method = "getLight", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/LightmapTextureManager;pack(II)I", shift = At.Shift.BEFORE), cancellable = true)
     public void redirectEntityLight$UPL(T entity, float tickDelta, CallbackInfoReturnable<Integer> cir) {
-        if (PowerHolderComponent.hasPower(entity, IlluminatePower.class)) {
-            int num = PowerHolderComponent.getPowers(entity, IlluminatePower.class).stream().mapToInt(IlluminatePower::getLight).max().orElse(0);
+        if (PowerHolderComponent.hasPowerType(entity, IlluminatePower.class)) {
+            int num = PowerHolderComponent.getPowerTypes(entity, IlluminatePower.class).stream().mapToInt(IlluminatePower::getLight).max().orElse(0);
             cir.setReturnValue(num << 4);
         }
     }

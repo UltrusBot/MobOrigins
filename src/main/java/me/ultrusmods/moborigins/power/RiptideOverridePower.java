@@ -1,13 +1,15 @@
 package me.ultrusmods.moborigins.power;
 
-import io.github.apace100.apoli.power.Power;
-import io.github.apace100.apoli.power.PowerType;
-import io.github.apace100.apoli.power.factory.PowerFactory;
+import io.github.apace100.apoli.condition.EntityCondition;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.power.PowerConfiguration;
+import io.github.apace100.apoli.power.type.PowerType;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import me.ultrusmods.moborigins.MobOriginsMod;
-import net.minecraft.entity.LivingEntity;
+import me.ultrusmods.moborigins.register.MobOriginsPowerFactories;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 
 /** {DOCS}
  NAME: Riptide Override
@@ -26,25 +28,32 @@ import net.minecraft.entity.LivingEntity;
  POWER_DESC: This allows using the riptide enchantment without having the enchantment, only during the night, at the cost of 10 durability.
 
  */
-public class RiptideOverridePower extends Power {
+public class RiptideOverridePower extends PowerType {
+
+    public static final TypedDataObjectFactory<RiptideOverridePower> DATA_FACTORY = PowerType.createConditionedDataFactory(
+            new SerializableData()
+                    .add("trident_damage", SerializableDataTypes.INT, 1),
+            (data, condition) -> new RiptideOverridePower(
+                    data.get("trident_damage"),
+                    condition
+            ),
+            (powerType, serializableData) -> serializableData.instance()
+                    .set("trident_damage", powerType.tridentDamage)
+    );
+
     private final int tridentDamage;
 
-    public RiptideOverridePower(PowerType<?> type, LivingEntity player, int tridentDamage) {
-        super(type, player);
+    public RiptideOverridePower(int tridentDamage, Optional<EntityCondition> condition) {
+        super(condition);
         this.tridentDamage = tridentDamage;
+    }
+
+    @Override
+    public @NotNull PowerConfiguration<?> getConfig() {
+        return MobOriginsPowerFactories.RIPTIDE_OVERRIDE;
     }
 
     public int getTridentDamage() {
         return tridentDamage;
-    }
-
-    public static PowerFactory createFactory() {
-        return new PowerFactory<>(MobOriginsMod.id("riptide_override"),
-                new SerializableData()
-                        .add("trident_damage", SerializableDataTypes.INT, 1),
-                data ->
-                        (type, player) ->
-                                new RiptideOverridePower(type, player, data.getInt("trident_damage")))
-                .allowCondition();
     }
 }

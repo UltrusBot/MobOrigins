@@ -1,6 +1,9 @@
 package me.ultrusmods.moborigins.mixin;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import io.github.apace100.apoli.component.PowerHolderComponent;
+import me.ultrusmods.moborigins.power.ActionOnBreedAnimalPower;
 import me.ultrusmods.moborigins.power.AddExperienceToResourcePower;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -24,18 +27,19 @@ public abstract class ExperienceOrbEntityMixin extends Entity {
         super(entityType, world);
     }
 
-    @SuppressWarnings("InvalidInjectorMethodSignature")
+    @Definition(id = "repairPlayerGears", method = "Lnet/minecraft/entity/ExperienceOrbEntity;repairPlayerGears(Lnet/minecraft/server/network/ServerPlayerEntity;I)I")
+    @Expression("? = ?.repairPlayerGears(?, ?)")
     @ModifyVariable(
             method = "onPlayerCollision",
-            at = @At(value = "INVOKE_ASSIGN", shift = At.Shift.AFTER, target = "Lnet/minecraft/entity/ExperienceOrbEntity;repairPlayerGears(Lnet/minecraft/entity/player/PlayerEntity;I)I"),
-            index = 2
+            at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER)
     )
     public int changeLeftoverAmount(int value, PlayerEntity player) {
         int newVal = value;
-        List<AddExperienceToResourcePower> powers = PowerHolderComponent.getPowers(player, AddExperienceToResourcePower.class);
+        List<AddExperienceToResourcePower> powers = PowerHolderComponent.getPowerTypes(player, AddExperienceToResourcePower.class);
         for (AddExperienceToResourcePower power : powers) {
-            newVal = power.addToResource(newVal);
+            newVal = power.addToResource(newVal, player);
         }
+
         return newVal;
     }
 }

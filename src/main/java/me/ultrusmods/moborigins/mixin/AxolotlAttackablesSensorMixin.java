@@ -13,6 +13,6 @@ public class AxolotlAttackablesSensorMixin {
 
     @ModifyReturnValue(method = "isAlwaysHostileTo", at = @At("RETURN"))
     public boolean makeHostile$MobOrigins(boolean original, LivingEntity target) {
-        return original || PowerHolderComponent.hasPower(target, HostileAxolotlsPower.class);
+        return original || PowerHolderComponent.hasPowerType(target, HostileAxolotlsPower.class);
     }
 }

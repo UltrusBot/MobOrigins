@@ -1,13 +1,19 @@
 package me.ultrusmods.moborigins.action.bientity;
 
-import io.github.apace100.apoli.power.factory.action.ActionFactory;
+import io.github.apace100.apoli.action.ActionConfiguration;
+import io.github.apace100.apoli.action.context.BiEntityActionContext;
+import io.github.apace100.apoli.action.type.BiEntityActionType;
+import io.github.apace100.apoli.data.TypedDataObjectFactory;
+import io.github.apace100.apoli.util.requirement.BiEntityRequirement;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
 import me.ultrusmods.moborigins.MobOriginsMod;
+import me.ultrusmods.moborigins.register.MobOriginsBiEntityActionFactories;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.util.Pair;
+import org.jetbrains.annotations.NotNull;
 
 /** {DOCS}
     NAME: Set Angered At
@@ -23,16 +29,37 @@ import net.minecraft.util.Pair;
 }
     POWER_DESC: Sets the entity to be angry at the other entity.
  */
-public class SetAngeredAtBiEntityAction {
-    public static ActionFactory<Pair<Entity, Entity>> createFactory() {
-        return new ActionFactory<>(MobOriginsMod.id("set_angered_at"), new SerializableData()
-                .add("time", SerializableDataTypes.INT, 100), SetAngeredAtBiEntityAction::executeAction);
+public class SetAngeredAtBiEntityAction extends BiEntityActionType {
+
+    public static TypedDataObjectFactory <SetAngeredAtBiEntityAction> DATA_FACTORY = TypedDataObjectFactory.simple(
+            new SerializableData()
+                    .add("time", SerializableDataTypes.INT, 100),
+            data -> new SetAngeredAtBiEntityAction(data.getInt("time")),
+            (actionType, serializableData) -> serializableData.instance()
+                    .set("time", actionType.time)
+    );
+
+    private int time;
+
+    public SetAngeredAtBiEntityAction(int time) {
+        this.time = time;
     }
 
-    public static void executeAction(SerializableData.Instance data, Pair<Entity, Entity> entities) {
-        if (entities.getRight() instanceof Angerable && entities.getLeft() instanceof LivingEntity) {
-            ((Angerable)entities.getRight()).setAngryAt(entities.getLeft().getUuid());
-            ((Angerable)entities.getRight()).setAngerTime(data.getInt("time"));
+    @Override
+    public void accept(BiEntityActionContext context) {
+        if (context.target() instanceof Angerable angerable && context.actor() instanceof LivingEntity) {
+            angerable.setAngryAt(context.actor().getUuid());
+            angerable.setAngerTime(time);
         }
+    }
+
+    @Override
+    public @NotNull ActionConfiguration<?> getConfig() {
+        return MobOriginsBiEntityActionFactories.SET_ANGERED_AT;
+    }
+
+    @Override
+    public BiEntityRequirement getRequirement() {
+        return BiEntityRequirement.BOTH;
     }
 }

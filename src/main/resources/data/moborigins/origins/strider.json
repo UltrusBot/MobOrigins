@@ -9,7 +9,9 @@
     "moborigins:strider_shake",
     "moborigins:warped_fungus_eater"
   ],
-  "icon": "minecraft:warped_fungus_on_a_stick",
+  "icon": {
+    "id": "minecraft:warped_fungus_on_a_stick"
+  },
   "order": 4,
   "impact": 3
 }
